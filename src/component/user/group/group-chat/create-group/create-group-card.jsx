@@ -27,7 +27,11 @@ import {
 
 import { uploadImage } from "../../../../../api/service/image-service";
 
-const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
+const CreateGroupCard = ({
+  onSave,
+  selectedUserIds = [],
+  onGroupCreated,
+}) => {
   const fileInputRef = useRef(null);
   const dispatch = useAppDispatch();
 
@@ -57,6 +61,15 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
   ).filter(
     (item) => String(item.id) !== String(user?.id)
   );
+
+  // Fotoğraf önizlemesi için oluşturulan URL'yi temizle
+  useEffect(() => {
+    if (preview === defaultImage) return;
+
+    return () => {
+      URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   // Fotoğraf seçme
   const handleImageChange = (event) => {
@@ -123,86 +136,87 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
 
   // Grup oluşturma ve fotoğraf yükleme
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!groupName.trim()) {
-    error("Lütfen grup adı girin.");
-    return;
-  }
+    if (!groupName.trim()) {
+      error("Lütfen grup adı girin.");
+      return;
+    }
 
-  setLoading(true);
+    setLoading(true);
 
-  try {
-    let chatImage = null;
+    try {
+      let chatImage = null;
 
-    //* 1. Fotoğrafı önce sunucuya yükle
-    if (imageFile) {
-      const imageResponse = await uploadImage(imageFile);
+      // 1. Fotoğrafı önce sunucuya yükle
+      if (imageFile) {
+        const imageResponse = await uploadImage(imageFile);
 
-      chatImage = imageResponse.data?.imageId;
+        chatImage = imageResponse.data?.imageId;
 
-      if (!chatImage) {
-        throw new Error("Fotoğraf yüklenemedi.");
+        if (!chatImage) {
+          throw new Error("Fotoğraf yüklenemedi.");
+        }
       }
+
+      // 2. Grup bilgilerini hazırla
+      const groupData = {
+        chatName: groupName.trim(),
+        chatImage: chatImage,
+        userIds: selectedUsers.map((item) => Number(item.id)),
+      };
+
+      // 3. Grubu oluştur
+      await dispatch(
+        createUserGroupChat(groupData)
+      ).unwrap();
+
+      // 4. Başarı bildirimi
+      toast("Grup başarıyla oluşturuldu.");
+
+      // 5. Formu temizle
+      setGroupName("");
+      setDescription("");
+      setImageFile(null);
+      setPreview(defaultImage);
+      setSelectedUsers([]);
+      setFriendSearch("");
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      dispatch(clearSearchResults());
+
+      // 6. Mevcut callback
+      if (onSave) {
+        onSave();
+      }
+
+      // 7. Grup oluşturulduktan sonra liste ekranına geç
+      onGroupCreated?.();
+
+    } catch (err) {
+      console.error("Grup oluşturma hatası:", err);
+
+      error(
+        typeof err === "string"
+          ? err
+          : err?.message || "Grup oluşturulamadı."
+      );
+
+    } finally {
+      setLoading(false);
     }
-
-    //* 2. Grup bilgilerini hazırla
-    const groupData = {
-      chatName: groupName.trim(),
-      chatImage: chatImage,
-      userIds: selectedUsers.map((item) => Number(item.id)),
-    };
-
-    //* 3. Grubu oluştur
-    await dispatch(
-      createUserGroupChat(groupData)
-    ).unwrap();
-
-    //* 4. Başarı bildirimi
-    toast("Grup başarıyla oluşturuldu.");
-
-    //* 5. Formu temizle
-    setGroupName("");
-    setDescription("");
-    setImageFile(null);
-    setPreview(defaultImage);
-    setSelectedUsers([]);
-    setFriendSearch("");
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-
-    dispatch(clearSearchResults());
-
-    //* 6. Önceki ekran için mevcut callback
-    if (onSave) {
-      onSave();
-    }
-
-    //* 7. Grup oluşturulduktan sonra liste ekranına geç
-    onGroupCreated?.();
-
-  } catch (err) {
-    console.error("Grup oluşturma hatası:", err);
-
-    error(
-      typeof err === "string"
-        ? err
-        : err?.message || "Grup oluşturulamadı."
-    );
-
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-y-auto overflow-x-hidden rounded-2xl border border-border bg-surface shadow-lg"
+      className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-sm"
     >
-      <div className="shrink-0 bg-gradient-to-r from-primary-dark via-primary to-primary-light px-5 py-5 sm:px-7">
+      {/* Başlık */}
+      <div className="shrink-0 bg-gradient-to-r from-primary-dark via-primary to-primary-light px-4 py-5 sm:px-6">
         <p className="text-xs font-semibold tracking-widest text-white/70">
           GRUP YÖNETİMİ
         </p>
@@ -216,7 +230,8 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
         </p>
       </div>
 
-      <div className="flex min-h-0 w-full flex-1 flex-col gap-6 p-5 sm:p-7">
+      {/* Form içeriği */}
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-6 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
 
         {/* Grup fotoğrafı */}
         <div className="flex flex-col items-center">
@@ -224,14 +239,14 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
             <img
               src={preview}
               alt="Grup fotoğrafı"
-              className="h-32 w-32 rounded-full border-4 border-white bg-background object-cover shadow-md ring-2 ring-primary/20 sm:h-36 sm:w-36"
+              className="h-32 w-32 rounded-full border-4 border-background bg-background object-cover shadow-md ring-2 ring-primary/20 sm:h-36 sm:w-36"
             />
 
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={loading}
-              className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow-md transition hover:bg-primary-dark disabled:opacity-50"
+              className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-2 border-background bg-primary text-white shadow-md transition hover:bg-primary-dark disabled:opacity-50"
               aria-label="Grup fotoğrafı seç"
             >
               <MdPhotoCamera className="h-5 w-5" />
@@ -246,7 +261,7 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
             onChange={handleImageChange}
           />
 
-          <p className="mt-3 text-xs text-text-secondary">
+          <p className="mt-3 text-center text-xs text-text-secondary">
             Grup fotoğrafı seçin (JPG, PNG veya WEBP - Maks. 5 MB)
           </p>
 
@@ -269,7 +284,7 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
             </span>
           </label>
 
-          <div className="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-white px-3 transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
+          <div className="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-background px-3 transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10">
             <input
               id="groupName"
               type="text"
@@ -291,7 +306,6 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
 
         {/* Arkadaş arama ve seçme */}
         <div className="w-full min-w-0">
-
           <label className="mb-2 block text-sm font-semibold text-text">
             Gruba arkadaş ekle
           </label>
@@ -302,11 +316,11 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
             onChange={(event) => setFriendSearch(event.target.value)}
             placeholder="Arkadaşının adını ara..."
             disabled={loading}
-            className="w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="w-full min-w-0 rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none placeholder:text-text-muted focus:border-primary focus:ring-4 focus:ring-primary/10"
           />
 
           {friendSearch.trim() && (
-            <div className="mt-2 max-h-52 overflow-y-auto rounded-xl border border-border bg-white">
+            <div className="mt-2 max-h-52 overflow-y-auto rounded-xl border border-border bg-background">
 
               {searchLoading ? (
                 <p className="p-4 text-center text-sm text-text-secondary">
@@ -326,12 +340,12 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
                       type="button"
                       onClick={() => handleSelectUser(item)}
                       disabled={loading}
-                      className="flex w-full items-center gap-3 border-b border-border p-3 text-left transition last:border-0 hover:bg-primary-soft"
+                      className="flex w-full min-w-0 items-center gap-3 border-b border-border p-3 text-left transition last:border-0 hover:bg-primary-soft"
                     >
                       <img
                         src={item.imageUrl || defaultImage}
                         alt={item.firstName}
-                        className="h-10 w-10 rounded-full object-cover"
+                        className="h-10 w-10 shrink-0 rounded-full object-cover"
                       />
 
                       <div className="min-w-0 flex-1">
@@ -341,7 +355,7 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
                       </div>
 
                       <span
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                        className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold ${
                           isSelected
                             ? "bg-primary text-white"
                             : "bg-primary-soft text-primary"
@@ -405,7 +419,7 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
             rows={5}
             maxLength={500}
             disabled={loading}
-            className="w-full resize-y rounded-xl border border-border bg-white px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="w-full min-w-0 resize-y rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:ring-4 focus:ring-primary/10"
           />
 
           <p className="mt-1 text-right text-xs text-text-muted">
@@ -419,8 +433,7 @@ const CreateGroupCard = ({ onSave, selectedUserIds = [], onGroupCreated}) => {
       </div>
 
       {/* Kaydet */}
-      <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-border bg-slate-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-
+      <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-border bg-background/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p className="text-xs text-text-secondary">
           Grup bilgilerini istediğiniz zaman güncelleyebilirsiniz.
         </p>

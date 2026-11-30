@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Form, Spinner } from "react-bootstrap";
 import { useFormik } from "formik";
@@ -156,7 +157,7 @@ const UpdateProfile = () => {
   });
 
   const inputClass =
-    "w-full min-w-0 rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60";
+    "w-full min-w-0 rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60";
 
   const labelClass =
     "mb-2 block text-sm font-semibold text-text";
@@ -201,10 +202,10 @@ const UpdateProfile = () => {
   if (!isUserLogin) return null;
 
   return (
-    <main className="h-full min-h-0 w-full min-w-0 flex-1 overflow-y-auto bg-background p-3 scrollbar-thin-green sm:p-5 lg:p-7">
-      <div className="mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center">
+    <main className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background p-[10px]">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl min-w-0 flex-col overflow-hidden">
         {/* Sayfa başlığı */}
-        <div className="mb-5 flex items-center gap-3">
+        <div className="mb-4 flex shrink-0 items-center gap-3">
           <button
             type="button"
             onClick={() => navigate(-1)}
@@ -226,10 +227,10 @@ const UpdateProfile = () => {
 
         <Form
           onSubmit={formik.handleSubmit}
-          className="w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
+          className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
         >
           {/* Panel üst başlığı */}
-          <div className="flex items-center gap-3 border-b border-border px-5 py-5 sm:px-7">
+          <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-4 sm:px-7">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <FiUser size={21} />
             </div>
@@ -244,9 +245,10 @@ const UpdateProfile = () => {
             </div>
           </div>
 
-          <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.7fr)]">
+          {/* Kaydırılabilir içerik */}
+          <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 overflow-y-auto overflow-x-hidden lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.7fr)] lg:overflow-hidden">
             {/* Sol: Profil fotoğrafı */}
-            <aside className="min-w-0 border-b border-border bg-background/60 p-5 sm:p-7 lg:border-b-0 lg:border-r">
+            <aside className="min-w-0 border-b border-border bg-background/60 p-5 sm:p-7 lg:overflow-y-auto lg:border-b-0 lg:border-r">
               <div className="mb-5">
                 <h3 className="text-sm font-bold text-text">
                   Profil fotoğrafı
@@ -263,7 +265,7 @@ const UpdateProfile = () => {
             </aside>
 
             {/* Sağ: Form alanları */}
-            <section className="min-w-0 p-5 sm:p-7">
+            <section className="min-w-0 p-5 sm:p-7 lg:overflow-y-auto">
               <div className="mb-6">
                 <h3 className="text-sm font-bold text-text">
                   Hesap bilgileri
@@ -307,7 +309,10 @@ const UpdateProfile = () => {
               </div>
 
               <div className="mt-6 flex items-start gap-3 rounded-xl border border-primary/15 bg-primary-soft/60 p-3">
-                <FiShield className="mt-0.5 shrink-0 text-primary" size={17} />
+                <FiShield
+                  className="mt-0.5 shrink-0 text-primary"
+                  size={17}
+                />
                 <p className="text-xs leading-5 text-text-secondary">
                   Hesap bilgileriniz yalnızca profilinizi güncellemek için kullanılır.
                 </p>
@@ -316,7 +321,7 @@ const UpdateProfile = () => {
           </div>
 
           {/* Alt işlem alanı */}
-          <div className="flex flex-col gap-3 border-t border-border bg-background/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-background/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
             <p className="text-xs text-text-secondary">
               {hasNewImage || formik.dirty
                 ? "Kaydedilmemiş değişiklikleriniz var."

@@ -1,4 +1,3 @@
-
 import React, {
   useEffect,
   useState,
@@ -6,36 +5,36 @@ import React, {
   useMemo,
   useCallback,
 } from "react";
+
+import { useNavigate, useSearchParams } from "react-router-dom";
+
 import CallRoom from "../call/call-room";
-import {
-  inviteGroupCall,
-} from "../../../api/service/livekit-service";
-
-import { HiUserGroup } from "react-icons/hi";
-import { SiInstatus } from "react-icons/si";
-import { ImSearch } from "react-icons/im";
-import { PiUserListFill } from "react-icons/pi";
-import { FaMicrophoneAlt } from "react-icons/fa";
-import { RiEmojiStickerFill } from "react-icons/ri";
-import { BsFillChatLeftDotsFill } from "react-icons/bs";
-import {
-  IoArrowBack,
-  IoClose,
-} from "react-icons/io5";
-import {
-  FiUserPlus,
-  FiMessageCircle,
-} from "react-icons/fi";
-
 import MessageCard from "../chat/message-card";
 import ChatCard from "../chat/chat-card";
 import ChatDetail from "../chat/chat-detail";
 import UserHomeDropDownMenu from "./user-home-dropdown-menu";
 
+import { inviteGroupCall } from "../../../api/service/livekit-service";
 import {
-  useNavigate,
-  useSearchParams,
-} from "react-router-dom";
+  connectWebSocket,
+  disconnectWebSocket,
+} from "../../../api/service/websocket-service";
+
+import { ImSearch } from "react-icons/im";
+import { PiUserListFill } from "react-icons/pi";
+import { FaMicrophoneAlt } from "react-icons/fa";
+import { RiEmojiStickerFill } from "react-icons/ri";
+import { BsFillChatLeftDotsFill } from "react-icons/bs";
+import { IoArrowBack, IoClose } from "react-icons/io5";
+
+import {
+  FiUserPlus,
+  FiMessageCircle,
+  FiUsers,
+  FiSearch,
+  FiSend,
+  FiVideo,
+} from "react-icons/fi";
 
 import {
   useAppDispatch,
@@ -65,17 +64,10 @@ import {
 } from "../../../redux/store/slices/message/message-slice";
 
 import {
-  connectWebSocket,
-  disconnectWebSocket,
-} from "../../../api/service/websocket-service";
-
-import {
   clearSearchResults,
 } from "../../../redux/store/slices/user/user/serachUser/user-search-slice";
 
-
 const DEFAULT_IMAGE = require("../../../assets/img/user.webp");
-
 
 const getLatestChatTime = (chat) => {
   const messages = Array.isArray(chat?.messages)
@@ -103,31 +95,23 @@ const getLatestChatTime = (chat) => {
     chat?.createAt ||
     chat?.createdAt;
 
-  return chatDate
-    ? new Date(chatDate).getTime() || 0
-    : 0;
+  return chatDate ? new Date(chatDate).getTime() || 0 : 0;
 };
 
-
 const UserHome = () => {
-
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  // URL üzerinden gelen grup/sohbet ID
   const [searchParams] = useSearchParams();
   const requestedChatId = searchParams.get("chatId");
 
-  // Aynı sohbetin tekrar tekrar otomatik açılmasını önler
   const autoOpenedChatIdRef = useRef(null);
+  const activeChatIdRef = useRef(null);
 
-
-
-  // Redux
-  const { isUserLogin, user, imageUrl } = useAppSelector(
+  // Redux state
+  const { isUserLogin, user } = useAppSelector(
     (state) => state.auth
   );
-
 
   const searchResults = useAppSelector(
     (state) => state.userSearch.searchResults
@@ -153,14 +137,12 @@ const UserHome = () => {
     (state) => state.allUsersChat.allChats
   );
 
-  // Sohbet listesini güvenli şekilde al
   const allChats = useMemo(() => {
     return Array.isArray(allChatsState?.data)
       ? allChatsState.data
       : [];
   }, [allChatsState?.data]);
 
-  // Sohbetleri son mesaja göre sırala
   const sortedChats = useMemo(() => {
     return [...allChats].sort(
       (chatA, chatB) =>
@@ -168,7 +150,7 @@ const UserHome = () => {
     );
   }, [allChats]);
 
-  // Local states
+  // Local state
   const [search, setSearch] = useState("");
   const [showUserList, setShowUserList] = useState(false);
 
@@ -176,32 +158,30 @@ const UserHome = () => {
   const [selectedChat, setSelectedChat] = useState(null);
 
   const [activeChatId, setActiveChatId] = useState(null);
-  const activeChatIdRef = useRef(null);
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [messageText, setMessageText] = useState("");
+
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
+
   const [activeCall, setActiveCall] = useState(null);
   const [showCallRoom, setShowCallRoom] = useState(false);
   const [incomingCall, setIncomingCall] = useState(null);
 
-
-  // Sohbetleri yükle
+  // Load conversations
   useEffect(() => {
     if (isUserLogin) {
       dispatch(getAllUsersChats());
     }
   }, [isUserLogin, dispatch]);
 
-
-  // Aktif sohbet ID
+  // Keep active chat ID in ref for WebSocket callback
   useEffect(() => {
     activeChatIdRef.current = activeChatId;
   }, [activeChatId]);
 
-
-  // Kullanıcı arama
+  // Search users
   useEffect(() => {
     if (!isUserLogin || !search.trim()) {
       dispatch(clearSearchResults());
@@ -219,25 +199,26 @@ const UserHome = () => {
     return () => clearTimeout(timer);
   }, [search, isUserLogin, dispatch]);
 
+  // Load messages
+  const loadChatMessages = useCallback(
+    async (chatId) => {
+      if (!chatId) return;
 
-  // Mesajları yükle
-  const loadChatMessages = useCallback(async (chatId) => {
-    if (!chatId) return;
+      try {
+        setLoadingMessages(true);
+        dispatch(clearMessages());
 
-    try {
-      setLoadingMessages(true);
-      dispatch(clearMessages());
+        await dispatch(getAllMessage(chatId)).unwrap();
+      } catch (err) {
+        console.error("Messages could not be loaded:", err);
+      } finally {
+        setLoadingMessages(false);
+      }
+    },
+    [dispatch]
+  );
 
-      await dispatch(getAllMessage(chatId)).unwrap();
-    } catch (err) {
-      console.error("Messages could not be loaded:", err);
-    } finally {
-      setLoadingMessages(false);
-    }
-  }, [dispatch]);
-
-
-  // WebSocket
+  // WebSocket connection
   useEffect(() => {
     if (!isUserLogin) {
       disconnectWebSocket();
@@ -267,18 +248,13 @@ const UserHome = () => {
     };
   }, [isUserLogin, dispatch]);
 
-
-  // Yeni bireysel sohbet aç
+  // Create or open an individual conversation
   const handleCreateChat = async (selected) => {
     if (!selected?.id) return;
 
-    if (String(selected.id) === String(user?.id)) {
-      return;
-    }
+    if (String(selected.id) === String(user?.id)) return;
 
     try {
-      console.log("SEÇİLEN KULLANICI:", selected);
-
       setSelectedUser(selected);
       setSelectedChat(null);
       setActiveChatId(null);
@@ -291,8 +267,6 @@ const UserHome = () => {
       const chat = await dispatch(
         singleUserChat(selected.id)
       ).unwrap();
-
-      console.log("OLUŞAN SOHBET:", chat);
 
       const currentChatId = chat?.id ?? chat?.chatId;
 
@@ -312,74 +286,54 @@ const UserHome = () => {
     }
   };
 
+  // Open an existing individual or group conversation
+  const handleOpenExistingChat = useCallback(
+    async (chat) => {
+      if (!chat?.id) return;
 
-  // Var olan sohbeti aç
-  // Hem bireysel hem grup sohbetleri için kullanılır.
-  const handleOpenExistingChat = useCallback(async (chat) => {
-    console.log(
-      "SOHBETİN TAM VERİSİ:",
-      JSON.stringify(chat, null, 2)
-    );
+      const users = Array.isArray(chat.users)
+        ? chat.users
+        : [];
 
-    if (!chat?.id) return;
+      const otherUsers = users.filter(
+        (item) => String(item.id) !== String(user?.id)
+      );
 
-    const users = Array.isArray(chat.users)
-      ? chat.users
-      : [];
+      setSelectedChat(chat);
 
-    const otherUsers = users.filter(
-      (item) => String(item.id) !== String(user?.id)
-    );
+      setSelectedUser(
+        chat.isGroup ? null : otherUsers[0] || null
+      );
 
-    setSelectedChat(chat);
+      setActiveChatId(chat.id);
+      setIsChatOpen(true);
+      setMessageText("");
 
-    setSelectedUser(
-      chat.isGroup ? null : otherUsers[0] || null
-    );
+      await loadChatMessages(chat.id);
+    },
+    [user?.id, loadChatMessages]
+  );
 
-    setActiveChatId(chat.id);
-    setIsChatOpen(true);
-    setMessageText("");
-
-    await loadChatMessages(chat.id);
-  }, [user?.id, loadChatMessages]);
-
-
-  // URL üzerinden gelen sohbeti otomatik aç
+  // Automatically open a conversation from URL
   useEffect(() => {
     if (!requestedChatId) {
       autoOpenedChatIdRef.current = null;
       return;
     }
 
-    // Sohbet listesi henüz yükleniyorsa bekle
-    if (allChatsState?.loading) {
-      return;
-    }
+    if (allChatsState?.loading) return;
 
-    // Aynı sohbet zaten otomatik açıldıysa tekrar açma
-    if (autoOpenedChatIdRef.current === requestedChatId) {
-      return;
-    }
+    if (autoOpenedChatIdRef.current === requestedChatId) return;
 
-    // URL'deki ID'ye sahip sohbeti bul
     const requestedChat = allChats.find(
       (chat) => String(chat.id) === String(requestedChatId)
     );
 
-    if (!requestedChat) {
-      console.warn(
-        "URL üzerinden istenen sohbet bulunamadı:",
-        requestedChatId
-      );
-      return;
-    }
+    if (!requestedChat) return;
 
-    // ID kaydedilir ve mevcut sohbet açma fonksiyonu çağrılır
     autoOpenedChatIdRef.current = requestedChatId;
 
     handleOpenExistingChat(requestedChat);
-
   }, [
     requestedChatId,
     allChats,
@@ -387,15 +341,13 @@ const UserHome = () => {
     handleOpenExistingChat,
   ]);
 
-
-  // Sesli veya görüntülü görüşme başlat
+  // Start audio or video call
   const handleStartCall = async (callType) => {
     if (!activeChatId) {
       alert("Önce bir sohbet seçmelisin.");
       return;
     }
 
-    // Grup sohbetinde davet gönder, ardından aramayı başlat.
     if (selectedChat?.isGroup) {
       try {
         await inviteGroupCall(activeChatId, callType);
@@ -409,6 +361,7 @@ const UserHome = () => {
         setShowCallRoom(true);
       } catch (err) {
         console.error("Grup araması daveti gönderilemedi:", err);
+
         alert(
           err.response?.data?.message ||
           "Grup araması daveti gönderilemedi."
@@ -418,21 +371,21 @@ const UserHome = () => {
       return;
     }
 
-    // Bireysel görüşme mevcut şekilde devam etsin.
     setActiveCall({
       roomName: `chat-${activeChatId}`,
       callType,
     });
 
     setShowCallRoom(true);
-  };;
+  };
 
-  // Görüşmeden ayrıl
+  // Leave call
   const handleLeaveCall = () => {
     setShowCallRoom(false);
     setActiveCall(null);
   };
-  // Mesaj gönder
+
+  // Send message
   const handleSendMessage = async (event) => {
     event.preventDefault();
 
@@ -453,7 +406,6 @@ const UserHome = () => {
 
       setMessageText("");
       dispatch(getAllUsersChats());
-
     } catch (err) {
       console.error("Message sending failed:", err);
     } finally {
@@ -461,29 +413,24 @@ const UserHome = () => {
     }
   };
 
-
-  // Arama alanı
+  // Search handlers
   const handleSearchChange = (event) => {
     setSearch(event.target.value);
     setShowUserList(false);
   };
-
 
   const handleClearSearch = () => {
     setSearch("");
     dispatch(clearSearchResults());
   };
 
-
-  // Kişi arama listesini göster
   const handleShowChatList = () => {
     setSearch("");
     dispatch(clearSearchResults());
     setShowUserList((previous) => !previous);
   };
 
-
-  // Gelen grup aramasına katıl
+  // Join incoming group call
   const handleJoinIncomingCall = async () => {
     if (!incomingCall?.chatId) return;
 
@@ -518,20 +465,16 @@ const UserHome = () => {
     }
   };
 
-  // Mobil geri dönüş
+  // Mobile navigation
   const handleBackToChats = () => {
     setIsChatOpen(false);
   };
 
-
-  // Navigasyon
-  const handleProfile = () => navigate("/profile");
+  // Navigation
   const handleGroup = () => navigate("/group");
-  const handleStatus = () => navigate("/status");
   const handleDiscoverUsers = () => navigate("/discover-users");
 
-
-  // Arama sonuçları
+  // Derived data
   const displayedUsers = (
     Array.isArray(searchResults) ? searchResults : []
   ).filter(
@@ -545,34 +488,46 @@ const UserHome = () => {
     ? messages
     : [];
 
-
-
   return (
     <>
+      {/* Incoming call modal */}
       {incomingCall && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
-            <h2 className="mb-2 text-xl font-bold text-gray-900">
-              Grup Araması
-            </h2>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-border bg-surface shadow-2xl">
+            <div className="bg-gradient-to-br from-primary-dark via-primary to-primary-light px-6 py-7 text-center text-white">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/15">
+                {incomingCall.callType === "video" ? (
+                  <FiVideo size={30} />
+                ) : (
+                  <FaMicrophoneAlt size={28} />
+                )}
+              </div>
 
-            <p className="mb-6 text-gray-600">
-              {incomingCall.callType === "video"
-                ? "Görüntülü"
-                : "Sesli"} aramaya davet edildin.
-            </p>
+              <h2 className="text-xl font-bold">
+                Grup Araması
+              </h2>
 
-            <div className="flex gap-3">
+              <p className="mt-2 text-sm text-white/75">
+                {incomingCall.callType === "video"
+                  ? "Görüntülü"
+                  : "Sesli"}{" "}
+                aramaya davet edildin.
+              </p>
+            </div>
+
+            <div className="flex gap-3 p-5">
               <button
+                type="button"
                 onClick={() => setIncomingCall(null)}
-                className="flex-1 rounded-xl bg-gray-200 px-4 py-3 font-semibold text-gray-700"
+                className="flex-1 rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold text-text-secondary transition hover:bg-gray-100"
               >
                 Reddet
               </button>
 
               <button
+                type="button"
                 onClick={handleJoinIncomingCall}
-                className="flex-1 rounded-xl bg-green-600 px-4 py-3 font-semibold text-white"
+                className="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-md shadow-primary/20 transition hover:bg-primary-dark"
               >
                 Katıl
               </button>
@@ -581,141 +536,100 @@ const UserHome = () => {
         </div>
       )}
 
-      <div className="flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-hidden bg-background p-2 sm:p-4 lg:p-5">
-
-        {/* ORTALANMIŞ ANA SOHBET KARTI */}
-        <section className="mx-auto flex h-full min-h-0 w-full max-w-[1500px] min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl shadow-slate-200/50">
-
-          {/* TOP BAR */}
-          <header className="z-20 flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-3 py-3 sm:px-5">
-
-            <button
-              type="button"
-              onClick={handleProfile}
-              className="flex min-w-0 items-center gap-3 rounded-xl p-1.5 text-left transition hover:bg-primary-soft"
-              aria-label="Open profile"
-            >
-              <div className="relative shrink-0">
-                <img
-                  src={imageUrl || DEFAULT_IMAGE}
-                  alt="Profile"
-                  className="h-10 w-10 rounded-full border-2 border-primary-soft object-cover sm:h-11 sm:w-11"
-                />
-                <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-green-500" />
+      <div className="h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background p-[10px]">
+        <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm">
+          {/* PAGE HEADER */}
+          <header className="flex min-h-[64px] shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                <BsFillChatLeftDotsFill size={19} />
               </div>
 
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-text sm:text-base">
-                  {user?.firstName} {user?.lastName}
-                </p>
-                <p className="text-xs font-medium text-primary">
-                  Welcome back
+                <h1 className="truncate text-base font-bold text-text sm:text-lg">
+                  Messages
+                </h1>
+                <p className="hidden text-xs text-text-secondary sm:block">
+                  Your conversations in one place
                 </p>
               </div>
-            </button>
+            </div>
 
-            <nav className="flex shrink-0 items-center gap-1 sm:gap-2">
-
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={handleDiscoverUsers}
-                title="Find friends"
-                aria-label="Find friends"
-                className="flex h-10 items-center justify-center gap-2 rounded-xl bg-primary-soft px-3 text-primary transition hover:bg-primary hover:text-white"
+                title="Yeni arkadaşlar keşfet"
+                aria-label="Yeni arkadaşlar keşfet"
+                className="flex h-10 items-center gap-2 rounded-xl bg-primary-soft px-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
               >
-                <FiUserPlus size={19} />
-                <span className="hidden text-xs font-semibold sm:inline">
-                  Find friends
+                <FiUserPlus size={17} />
+                <span className="hidden sm:inline">
+                  Discover
                 </span>
               </button>
 
               <button
                 type="button"
                 onClick={handleGroup}
-                title="Groups"
-                aria-label="Groups"
-                className="flex h-10 w-10 items-center justify-center rounded-xl text-text-secondary transition hover:bg-primary-soft hover:text-primary"
+                title="Gruplar"
+                aria-label="Gruplar"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-text-secondary transition hover:border-primary/30 hover:bg-primary-soft hover:text-primary"
               >
-                <HiUserGroup size={21} />
+                <FiUsers size={18} />
               </button>
 
-              <button
-                type="button"
-                onClick={handleStatus}
-                title="Status"
-                aria-label="Status"
-                className="flex h-10 w-10 items-center justify-center rounded-xl text-text-secondary transition hover:bg-primary-soft hover:text-primary"
-              >
-                <SiInstatus size={19} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsChatOpen(false)}
-                title="Chats"
-                aria-label="Chats"
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary transition hover:bg-primary hover:text-white"
-              >
-                <BsFillChatLeftDotsFill size={19} />
-              </button>
-
-              <div className="ml-1 border-l border-border pl-2">
-                <UserHomeDropDownMenu />
-              </div>
-            </nav>
+              <UserHomeDropDownMenu />
+            </div>
           </header>
 
-          {/* CHAT BODY */}
-          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-
-            {/* SOL PANEL */}
+          {/* CHAT WORKSPACE */}
+          <section className="flex min-h-0 min-w-0 flex-1 overflow-hidden bg-surface">
+            {/* LEFT SIDEBAR */}
             <aside
               className={`
-              flex min-h-0 w-full shrink-0 flex-col overflow-hidden bg-surface
-              md:w-[290px] lg:w-[330px] xl:w-[360px]
-              ${isChatOpen ? "hidden md:flex" : "flex"}
-            `}
+                            flex min-h-0 w-full shrink-0 flex-col overflow-hidden bg-surface
+                            md:w-[270px] lg:w-[310px] xl:w-[340px]
+                            ${isChatOpen ? "hidden md:flex" : "flex"}
+                        `}
             >
-
-              {/* SIDEBAR HEADER */}
+              {/* SEARCH AREA */}
               <div className="shrink-0 border-b border-border px-4 pb-4 pt-5">
-
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <h2 className="text-xl font-bold tracking-tight text-text">
-                      Messages
+                    <h2 className="text-lg font-bold text-text">
+                      Sohbetler
                     </h2>
                     <p className="mt-1 text-xs text-text-secondary">
-                      Stay connected with your people
+                      Bağlantılarını burada bul
                     </p>
                   </div>
 
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
-                    <BsFillChatLeftDotsFill size={18} />
-                  </div>
+                  <span className="rounded-lg bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
+                    {sortedChats.length}
+                  </span>
                 </div>
 
-                {/* SEARCH */}
                 <div className="relative">
-                  <ImSearch
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"
-                    size={16}
+                  <FiSearch
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted"
+                    size={17}
                   />
 
                   <input
                     type="search"
                     value={search}
                     onChange={handleSearchChange}
-                    placeholder="Search people..."
-                    aria-label="Search people"
-                    className="h-11 w-full rounded-xl border border-border bg-background pl-11 pr-10 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/10"
+                    placeholder="Kişi ara..."
+                    aria-label="Kişi ara"
+                    className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-10 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/10"
                   />
 
                   {search && (
                     <button
                       type="button"
                       onClick={handleClearSearch}
-                      aria-label="Clear search"
+                      aria-label="Aramayı temizle"
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted transition hover:text-primary"
                     >
                       <IoClose size={19} />
@@ -723,46 +637,37 @@ const UserHome = () => {
                   )}
                 </div>
 
-                {/* CHAT PEOPLE SEARCH */}
                 <button
                   type="button"
                   onClick={handleShowChatList}
                   className={`
-                  mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition
-                  ${showUserList
+                                    mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition
+                                    ${showUserList
                       ? "bg-primary text-white shadow-md shadow-primary/15"
                       : "bg-primary-soft text-primary hover:bg-primary hover:text-white"
                     }
-                `}
+                                `}
                 >
-                  <PiUserListFill size={19} />
-                  <span>Find people to chat</span>
-                </button>
-
-                {/* DISCOVER FRIENDS */}
-                <button
-                  type="button"
-                  onClick={handleDiscoverUsers}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-white px-3 py-2.5 text-sm font-semibold text-text-secondary transition hover:border-primary hover:bg-primary-soft hover:text-primary"
-                >
-                  <FiUserPlus size={18} />
-                  <span>Discover new friends</span>
+                  <PiUserListFill size={18} />
+                  <span>
+                    {showUserList
+                      ? "Sohbetlere dön"
+                      : "Yeni kişi bul"}
+                  </span>
                 </button>
               </div>
 
-              {/* LİSTE ALANI */}
-              <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain custom-scrollbar">
-
+              {/* CONVERSATION LIST */}
+             <div className="custom-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-scroll overscroll-contain">
                 <div className="px-3 py-4">
-
                   <div className="mb-3 flex items-center justify-between px-2">
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-text-muted">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
                       {isSearching || showUserList
-                        ? "People"
-                        : "Recent conversations"}
+                        ? "Kişiler"
+                        : "Son konuşmalar"}
                     </p>
 
-                    <span className="rounded-full bg-primary-soft px-2 py-1 text-[10px] font-bold text-primary">
+                    <span className="rounded-full bg-background px-2 py-1 text-[10px] font-bold text-text-secondary">
                       {isSearching || showUserList
                         ? displayedUsers.length
                         : sortedChats.length}
@@ -770,26 +675,20 @@ const UserHome = () => {
                   </div>
 
                   {isSearching || showUserList ? (
-
                     searchLoading ? (
-
                       <div className="px-5 py-12 text-center">
                         <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
                         <p className="text-sm font-medium text-primary">
-                          Searching people...
+                          Kişiler aranıyor...
                         </p>
                       </div>
-
                     ) : searchError ? (
-
                       <div className="px-5 py-12 text-center">
                         <p className="text-sm font-medium text-danger">
-                          Could not load users.
+                          Kullanıcılar yüklenemedi.
                         </p>
                       </div>
-
                     ) : displayedUsers.length > 0 ? (
-
                       <div className="space-y-1">
                         {displayedUsers.map((item) => (
                           <ChatCard
@@ -801,7 +700,9 @@ const UserHome = () => {
                               isGroup: false,
                             }}
                             currentUserId={user?.id}
-                            onClick={() => handleCreateChat(item)}
+                            onClick={() =>
+                              handleCreateChat(item)
+                            }
                             active={
                               selectedUser?.id === item.id &&
                               !selectedChat
@@ -809,100 +710,83 @@ const UserHome = () => {
                           />
                         ))}
                       </div>
-
                     ) : (
-
                       <div className="px-5 py-12 text-center">
                         <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
                           <ImSearch size={21} />
                         </div>
 
                         <p className="text-sm font-semibold text-text">
-                          No people found
+                          Kişi bulunamadı
                         </p>
 
                         <p className="mt-1 text-xs text-text-secondary">
-                          Try another name.
+                          Başka bir isim deneyebilirsin.
                         </p>
                       </div>
-
                     )
-
+                  ) : allChatsState?.loading ? (
+                    <div className="px-5 py-12 text-center">
+                      <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+                      <p className="text-sm text-text-secondary">
+                        Sohbetler yükleniyor...
+                      </p>
+                    </div>
+                  ) : sortedChats.length > 0 ? (
+                    <div className="space-y-1">
+                      {sortedChats.map((chat) => (
+                        <ChatCard
+                          key={chat.id}
+                          item={chat}
+                          currentUserId={user?.id}
+                          onClick={handleOpenExistingChat}
+                          active={selectedChat?.id === chat.id}
+                        />
+                      ))}
+                    </div>
                   ) : (
-
-                    allChatsState?.loading ? (
-
-                      <div className="px-5 py-12 text-center">
-                        <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
-                        <p className="text-sm text-text-secondary">
-                          Loading conversations...
-                        </p>
+                    <div className="px-5 py-12 text-center">
+                      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+                        <BsFillChatLeftDotsFill size={23} />
                       </div>
 
-                    ) : sortedChats.length > 0 ? (
+                      <p className="text-sm font-semibold text-text">
+                        Henüz sohbetin yok
+                      </p>
 
-                      <div className="space-y-1">
-                        {sortedChats.map((chat) => (
-                          <ChatCard
-                            key={chat.id}
-                            item={chat}
-                            currentUserId={user?.id}
-                            onClick={handleOpenExistingChat}
-                            active={selectedChat?.id === chat.id}
-                          />
-                        ))}
-                      </div>
+                      <p className="mt-1 text-xs leading-5 text-text-secondary">
+                        Birini arayarak ilk sohbetini başlatabilirsin.
+                      </p>
 
-                    ) : (
-
-                      <div className="px-5 py-12 text-center">
-                        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-                          <BsFillChatLeftDotsFill size={23} />
-                        </div>
-
-                        <p className="text-sm font-semibold text-text">
-                          No conversations yet
-                        </p>
-
-                        <p className="mt-1 text-xs leading-5 text-text-secondary">
-                          Search for someone and start your first message.
-                        </p>
-
-                        <button
-                          type="button"
-                          onClick={handleDiscoverUsers}
-                          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white transition hover:bg-primary-dark"
-                        >
-                          <FiUserPlus size={15} />
-                          Find friends
-                        </button>
-                      </div>
-
-                    )
+                      <button
+                        type="button"
+                        onClick={handleDiscoverUsers}
+                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-primary-dark"
+                      >
+                        <FiUserPlus size={15} />
+                        Arkadaş bul
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>
             </aside>
 
-            {/* SAĞ SOHBET PANELİ */}
+            {/* RIGHT CHAT PANEL */}
             <main
               className={`
-              flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l border-border bg-background
-              ${isChatOpen ? "" : "hidden md:flex"}
-            `}
+                            flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l border-border bg-background
+                            ${isChatOpen ? "" : "hidden md:flex"}
+                        `}
             >
-
               {hasActiveChat ? (
-
                 <>
-
                   {/* CHAT HEADER */}
-                  <div className="relative z-10 flex shrink-0 items-center gap-3 border-b border-border bg-surface px-3 py-3 sm:px-5">
-
+                  <div className="relative z-10 flex min-h-[66px] shrink-0 items-center gap-3 border-b border-border bg-surface px-3 sm:px-5">
                     <button
                       type="button"
                       onClick={handleBackToChats}
-                      aria-label="Back to chat list"
+                      aria-label="Sohbet listesine dön"
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-text-secondary transition hover:bg-primary-soft hover:text-primary md:hidden"
                     >
                       <IoArrowBack size={21} />
@@ -921,18 +805,20 @@ const UserHome = () => {
                         type="button"
                         onClick={() => handleStartCall("audio")}
                         title="Sesli görüşme"
-                        className="rounded-xl bg-primary-soft px-3 py-2 text-primary hover:bg-primary hover:text-white"
+                        aria-label="Sesli görüşme"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition hover:bg-primary hover:text-white"
                       >
-                        <FaMicrophoneAlt size={20} />
+                        <FaMicrophoneAlt size={17} />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleStartCall("video")}
                         title="Görüntülü görüşme"
-                        className="rounded-xl bg-primary-soft px-3 py-2 text-primary hover:bg-primary hover:text-white"
+                        aria-label="Görüntülü görüşme"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition hover:bg-primary hover:text-white"
                       >
-                        <span>📹</span>
+                        <FiVideo size={19} />
                       </button>
                     </div>
                   </div>
@@ -946,36 +832,30 @@ const UserHome = () => {
                     />
                   ) : (
                     <>
-                      {/* MESAJLAR */}
-                      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain custom-scrollbar px-3 py-5 sm:px-6">
-
+                      {/* MESSAGE AREA */}
+                      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-5 sm:px-6">
                         <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4">
-
-                          {/* GRUPLARA GERİ DÖN */}
                           {selectedChat?.isGroup && (
                             <div className="mb-2 flex justify-start">
                               <button
                                 type="button"
                                 onClick={() => navigate("/group")}
-                                className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary-soft px-4 py-2 text-sm font-semibold text-primary transition hover:bg-primary/10"
+                                className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary-soft px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/10"
                               >
-                                <span>←</span>
-                                Gruplara Geri Dön
+                                <FiUsers size={16} />
+                                Gruplara geri dön
                               </button>
                             </div>
                           )}
 
                           {loadingMessages || chatState?.loading ? (
-
                             <div className="py-12 text-center">
                               <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
                               <p className="text-sm font-medium text-primary">
-                                Loading messages...
+                                Mesajlar yükleniyor...
                               </p>
                             </div>
-
                           ) : safeMessages.length > 0 ? (
-
                             safeMessages.map((message) => (
                               <MessageCard
                                 key={message.id}
@@ -986,23 +866,20 @@ const UserHome = () => {
                                 createdAt={message.createAt}
                               />
                             ))
-
                           ) : (
-
                             <div className="flex flex-1 flex-col items-center justify-center py-20 text-center">
                               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-primary-soft text-primary">
                                 <FiMessageCircle size={27} />
                               </div>
 
                               <p className="text-base font-bold text-text">
-                                Start the conversation
+                                Sohbeti başlat
                               </p>
 
                               <p className="mt-2 text-sm text-text-secondary">
-                                Send your first message.
+                                İlk mesajını gönder.
                               </p>
                             </div>
-
                           )}
                         </div>
                       </div>
@@ -1012,7 +889,6 @@ const UserHome = () => {
                         onSubmit={handleSendMessage}
                         className="relative z-10 flex shrink-0 items-center gap-2 border-t border-border bg-surface px-3 py-3 sm:gap-3 sm:px-5"
                       >
-
                         <button
                           type="button"
                           aria-label="Emoji"
@@ -1024,9 +900,11 @@ const UserHome = () => {
                         <input
                           type="text"
                           value={messageText}
-                          onChange={(event) => setMessageText(event.target.value)}
-                          placeholder="Write a message..."
-                          aria-label="Type a message"
+                          onChange={(event) =>
+                            setMessageText(event.target.value)
+                          }
+                          placeholder="Mesajını yaz..."
+                          aria-label="Mesaj yaz"
                           maxLength={5000}
                           className="h-12 min-w-0 flex-1 rounded-xl border border-border bg-background px-4 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/10"
                         />
@@ -1040,60 +918,59 @@ const UserHome = () => {
                           }
                           className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-md shadow-primary/15 transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50 sm:px-5"
                         >
-                          {sending ? "Sending..." : "Send"}
-                        </button>
-
-                        <button
-                          type="button"
-                          aria-label="Voice message"
-                          className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-text-secondary transition hover:bg-primary-soft hover:text-primary sm:flex"
-                        >
-                          <FaMicrophoneAlt size={19} />
+                          {sending ? (
+                            <span className="text-xs sm:text-sm">
+                              Gönderiliyor...
+                            </span>
+                          ) : (
+                            <>
+                              <FiSend size={16} />
+                              <span className="hidden sm:inline">
+                                Gönder
+                              </span>
+                            </>
+                          )}
                         </button>
                       </form>
                     </>
                   )}
                 </>
-
               ) : (
-
-                /* BOŞ SOHBET EKRANI */
+                /* EMPTY CHAT SCREEN */
                 <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-primary-dark via-primary to-primary-light px-5 py-8 text-center">
-
                   <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10" />
                   <div className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full border border-white/10" />
+                  <div className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/5" />
 
                   <div className="relative z-10 max-w-md">
-
                     <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-white/20 bg-white/10 text-white shadow-2xl backdrop-blur">
                       <BsFillChatLeftDotsFill size={38} />
                     </div>
 
-                    <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-emerald-100">
+                    <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.25em] text-emerald-100">
                       Furqan Worldwide Connection
                     </p>
 
                     <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                      Your conversations,
-                      <span className="block text-emerald-200">
-                        all in one place.
+                      Sohbetlerin,
+                      <span className="mt-1 block text-emerald-200">
+                        tek bir yerde.
                       </span>
                     </h2>
 
                     <p className="mx-auto mt-5 max-w-sm text-sm leading-7 text-emerald-50/80">
-                      Choose someone from your conversations or search for a new
-                      person to start connecting.
+                      Sohbet listesinden birini seç veya yeni bir kişi ara.
+                      Bağlantı kurmaya hemen başla.
                     </p>
 
                     <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-
                       <button
                         type="button"
                         onClick={handleShowChatList}
                         className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-primary-dark shadow-lg transition hover:-translate-y-0.5 hover:bg-emerald-50 sm:w-auto"
                       >
                         <PiUserListFill size={19} />
-                        Find people
+                        Kişi bul
                       </button>
 
                       <button
@@ -1102,16 +979,15 @@ const UserHome = () => {
                         className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20 sm:w-auto"
                       >
                         <FiUserPlus size={18} />
-                        Find friends
+                        Arkadaş keşfet
                       </button>
-
                     </div>
                   </div>
                 </div>
               )}
             </main>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
     </>
   );

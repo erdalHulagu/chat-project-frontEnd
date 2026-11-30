@@ -2,13 +2,18 @@
 import React from "react";
 import { FiUsers, FiCheck } from "react-icons/fi";
 
+import defaultImage from "../../../../../assets/img/user.webp";
+
 const ExistingGroupCard = ({
   group = {},
   selected = false,
   onSelect,
 }) => {
- const groupName =
-    group.chatName || group.groupName || group.name || "İsimsiz grup";
+  const groupName =
+    group.chatName ||
+    group.groupName ||
+    group.name ||
+    "İsimsiz grup";
 
   const memberCount =
     group.users?.length ??
@@ -21,7 +26,7 @@ const ExistingGroupCard = ({
     group.image ||
     group.imageUrl ||
     group.photo ||
-    "https://placehold.co/100x100/E6F2ED/075E45?text=Group";
+    defaultImage;
 
   const handleSelect = () => {
     onSelect?.(group);
@@ -32,11 +37,11 @@ const ExistingGroupCard = ({
       type="button"
       onClick={handleSelect}
       aria-pressed={selected}
-      className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all duration-200
+      className={`flex w-full min-w-0 items-center gap-3 rounded-xl border p-3 text-left transition-all duration-200
         ${
           selected
             ? "border-primary bg-primary-soft shadow-sm"
-            : "border-border bg-surface hover:border-primary/40 hover:bg-primary-soft/50"
+            : "border-border bg-background hover:border-primary/40 hover:bg-primary-soft/50"
         }`}
     >
       {/* Checkbox */}
@@ -45,24 +50,24 @@ const ExistingGroupCard = ({
           ${
             selected
               ? "border-primary bg-primary text-white"
-              : "border-slate-300 bg-white"
+              : "border-border bg-background"
           }`}
       >
         {selected && <FiCheck size={14} />}
       </span>
 
-      {/* Group image */}
+      {/* Grup fotoğrafı */}
       <img
         src={groupImage}
         alt={groupName}
         onError={(event) => {
-          event.currentTarget.src =
-            "https://placehold.co/100x100/E6F2ED/075E45?text=Group";
+          event.currentTarget.onerror = null;
+          event.currentTarget.src = defaultImage;
         }}
-        className="h-14 w-14 shrink-0 rounded-full border border-border object-cover"
+        className="h-14 w-14 shrink-0 rounded-full border border-border bg-background object-cover"
       />
 
-      {/* Group information */}
+      {/* Grup bilgileri */}
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
         <span className="truncate text-sm font-semibold text-text">
           {groupName}
@@ -74,6 +79,7 @@ const ExistingGroupCard = ({
         </span>
       </span>
 
+      {/* Seçim durumu */}
       {selected && (
         <span className="shrink-0 text-xs font-semibold text-primary">
           Seçildi

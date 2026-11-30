@@ -32,6 +32,9 @@
   --color-danger: 220 38 38;
   --color-danger-dark: 185 28 28;
   --color-danger-light: 254 226 226;
+
+  --scrollbar-thumb: 148 163 184;
+  --scrollbar-hover: 7 94 69;
 }
 
 /* =====================================
@@ -63,10 +66,13 @@
   --color-danger: 248 113 113;
   --color-danger-dark: 220 38 38;
   --color-danger-light: 69 10 10;
+
+  --scrollbar-thumb: 71 85 105;
+  --scrollbar-hover: 20 145 106;
 }
 
 /* =====================================
-   GLOBAL LAYOUT
+   GLOBAL RESET
 ===================================== */
 
 *,
@@ -85,15 +91,23 @@ body,
   margin: 0;
 }
 
-html {
+html,
+body {
   overflow: hidden;
 }
 
 body {
-  overflow: hidden;
   background: rgb(var(--color-background));
   color: rgb(var(--color-text));
   font-family: Arial, Helvetica, sans-serif;
+  overscroll-behavior: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
 
 /* =====================================
@@ -113,6 +127,7 @@ body {
 }
 
 .app-content {
+  display: flex;
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
@@ -132,7 +147,7 @@ body {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgb(var(--color-primary)) transparent;
+  scrollbar-color: rgb(var(--scrollbar-thumb)) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar,
@@ -148,8 +163,22 @@ body {
 
 .custom-scrollbar::-webkit-scrollbar-thumb,
 .app-scroll::-webkit-scrollbar-thumb {
-  background: rgb(var(--color-primary));
-  border-radius: 10px;
+  background: rgb(var(--scrollbar-thumb) / 0.55);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  -webkit-background-clip: padding-box;
+  background-clip: padding-box;
+  transition: background-color 200ms ease;
+}
+
+.custom-scrollbar:hover::-webkit-scrollbar-thumb,
+.app-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgb(var(--scrollbar-hover) / 0.8);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.app-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--scrollbar-hover));
 }
 
 /* =====================================
@@ -171,15 +200,30 @@ body {
 .auth-page {
   width: 100%;
   height: 100dvh;
+  min-height: 0;
   overflow: hidden;
 }
 
 /* =====================================
-   SMALL SCREENS
+   RESPONSIVE
 ===================================== */
 
 @media (max-width: 640px) {
   .app-shell {
     padding: 8px;
+  }
+}
+
+/* =====================================
+   ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

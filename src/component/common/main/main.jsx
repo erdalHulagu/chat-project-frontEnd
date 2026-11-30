@@ -3,7 +3,14 @@ import React from "react";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { BiSolidUser } from "react-icons/bi";
 import { IoIosHome } from "react-icons/io";
-import { FiLogOut } from "react-icons/fi";
+import {
+    FiLogOut,
+    FiMessageCircle,
+    FiUsers,
+    FiCompass,
+    FiActivity,
+    FiSettings,
+} from "react-icons/fi";
 
 import { useAppDispatch } from "../../../redux/store/hooks";
 import { logout } from "../../../redux/store/slices/user/auth/auth-slice";
@@ -26,99 +33,143 @@ const Main = () => {
 
             encryptedLocalStorage.removeItem("token");
             dispatch(logout());
-
             navigate("/login", { replace: true });
         } catch (err) {
             console.error("Logout failed:", err);
         }
     };
 
-    const isActive = (path) => location.pathname === path;
+    const navigationItems = [
+        {
+            label: "Home",
+            icon: IoIosHome,
+            path: "/userHome",
+        },
+        {
+            label: "Messages",
+            icon: FiMessageCircle,
+            path: "/userHome",
+        },
+        {
+            label: "Discover",
+            icon: FiCompass,
+            path: "/discover-users",
+        },
+        {
+            label: "Groups",
+            icon: FiUsers,
+            path: "/group",
+        },
+        {
+            label: "Status",
+            icon: FiActivity,
+            path: "/status",
+        },
+        {
+            label: "Profile",
+            icon: BiSolidUser,
+            path: "/profile",
+        },
+    ];
 
-    const navClass = (path) =>
-        `flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200 sm:px-4 ${isActive(path)
-            ? "bg-white/20 text-white shadow-inner ring-1 ring-white/20"
-            : "text-white/75 hover:bg-white/10 hover:text-white"
-        }`;
+    const isActive = (path) => {
+        if (path === "/userHome") {
+            return location.pathname === "/userHome";
+        }
+
+        return location.pathname === path;
+    };
 
     return (
-        <div className="flex h-dvh min-h-0 w-full flex-col overflow-hidden bg-background">
+        <div className="flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-background text-text">
 
-            {/* HEADER */}
-            <header className="relative z-20 shrink-0 border-b border-white/10 bg-gradient-to-r from-primary-dark via-primary to-primary-light shadow-lg shadow-primary-dark/10">
-                <div className="flex min-h-20 w-full items-center justify-between gap-3 px-3 py-3 sm:px-5 md:min-h-24 md:px-8 lg:px-10">
+            {/* MAIN APPLICATION LAYOUT */}
+            <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
 
-                    {/* LOGO */}
+                {/* LEFT SIDEBAR */}
+                <aside className="z-30 flex w-[68px] shrink-0 flex-col items-center border-r border-border bg-surface py-4 sm:w-[76px]">
+
+                    {/* BRAND */}
                     <button
                         type="button"
                         onClick={handleHome}
-                        className="flex min-w-0 items-center gap-2.5 text-left sm:gap-3"
-                        aria-label="Go to home"
+                        title="Furqan Worldwide"
+                        aria-label="Furqan Worldwide home"
+                        className="mb-8 flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-soft transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-white/10 shadow-lg sm:h-14 sm:w-14">
-                            <img
-                                className="h-full w-full rounded-full object-cover"
-                                src={require("../../../assets/img/logo.png")}
-                                alt="Furqan logo"
-                            />
-                        </div>
-
-                        <div className="min-w-0">
-                            <span className="block truncate text-sm font-bold tracking-wide text-white sm:text-base md:text-lg">
-                                Furqan Worldwide
-                            </span>
-
-                            <span className="hidden text-xs tracking-[0.18em] text-white/65 sm:block">
-                                CONNECTION
-                            </span>
-                        </div>
+                        <img
+                            src={require("../../../assets/img/logo.png")}
+                            alt="Furqan logo"
+                            className="h-full w-full object-cover"
+                        />
                     </button>
 
                     {/* NAVIGATION */}
                     <nav
-                        className="flex shrink-0 items-center gap-1.5 sm:gap-2 md:gap-3"
+                        className="flex min-h-0 flex-1 flex-col items-center gap-3"
                         aria-label="Main navigation"
                     >
-                        <button
-                            type="button"
-                            onClick={handleHome}
-                            className={navClass("/userHome")}
-                            aria-label="Home"
-                            title="Home"
-                        >
-                            <IoIosHome size={20} />
-                            <span className="hidden sm:inline">Home</span>
-                        </button>
+                        {navigationItems.map((item) => {
+                            const Icon = item.icon;
+                            const active = isActive(item.path);
+
+                            return (
+                                <button
+                                    key={item.label}
+                                    type="button"
+                                    onClick={() => navigate(item.path)}
+                                    title={item.label}
+                                    aria-label={item.label}
+                                    aria-current={active ? "page" : undefined}
+                                    className={`group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                                        active
+                                            ? "bg-primary text-white shadow-md shadow-primary/20"
+                                            : "text-text-secondary hover:bg-primary-soft hover:text-primary"
+                                    }`}
+                                >
+                                    <Icon size={20} />
+
+                                    {active && (
+                                        <span className="absolute -left-[13px] h-6 w-[3px] rounded-r-full bg-primary" />
+                                    )}
+
+                                    <span className="pointer-events-none absolute left-[58px] z-50 whitespace-nowrap rounded-lg bg-gray-900 px-3 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                                        {item.label}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </nav>
+
+                    {/* BOTTOM ACTIONS */}
+                    <div className="mt-4 flex shrink-0 flex-col items-center gap-3 border-t border-border pt-4">
 
                         <button
                             type="button"
-                            onClick={handleProfile}
-                            className={navClass("/profile")}
-                            aria-label="Profile"
-                            title="Profile"
+                            title="Settings"
+                            aria-label="Settings"
+                            className="flex h-11 w-11 items-center justify-center rounded-xl text-text-secondary transition-colors hover:bg-primary-soft hover:text-primary"
                         >
-                            <BiSolidUser size={20} />
-                            <span className="hidden sm:inline">Profile</span>
+                            <FiSettings size={20} />
                         </button>
 
                         <button
                             type="button"
                             onClick={handleSignOut}
-                            className="flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-danger px-3 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:bg-danger-dark hover:shadow-lg sm:px-4"
-                            aria-label="Sign out"
                             title="Sign out"
+                            aria-label="Sign out"
+                            className="flex h-11 w-11 items-center justify-center rounded-xl text-danger transition-colors hover:bg-danger-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                         >
-                            <FiLogOut size={19} />
-                            <span className="hidden sm:inline">Sign Out</span>
+                            <FiLogOut size={20} />
                         </button>
-                    </nav>
-                </div>
-            </header>
+                    </div>
+                </aside>
 
-            {/* PAGE CONTENT */}
-            <div className="flex h-screen min-h-0 flex-col overflow-hidden">
-                <main className="flex min-h-0 flex-1 overflow-hidden">
-                    <Outlet />
+                {/* PAGE CONTENT */}
+                <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+                    <div className="flex h-full min-h-0 min-w-0 flex-1 overflow-hidden">
+                        <Outlet />
+                    </div>
                 </main>
             </div>
         </div>

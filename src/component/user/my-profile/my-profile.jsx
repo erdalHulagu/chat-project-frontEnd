@@ -96,7 +96,6 @@ const MyProfile = () => {
     user?.username ||
     "Kullanıcı";
 
-  // Profil fotoğrafını yükle.
   useEffect(() => {
     let cancelled = false;
     let createdUrl = null;
@@ -137,7 +136,6 @@ const MyProfile = () => {
     };
   }, [user?.profileImage, imageUrl, dispatch]);
 
-  // Galeri fotoğraflarını yükle.
   useEffect(() => {
     let cancelled = false;
     const createdUrls = [];
@@ -147,7 +145,6 @@ const MyProfile = () => {
         photos.map(async (photo, index) => {
           const imageId = getImageId(photo);
 
-          // Fotoğraf doğrudan URL ise.
           if (!imageId) {
             if (isDirectImageUrl(photo)) {
               return {
@@ -205,7 +202,6 @@ const MyProfile = () => {
     };
   }, [photos]);
 
-  // Fotoğraf silme işlemi.
   const handleDeletePhoto = async (photo) => {
     if (!photo || deletingPhotoId !== null) return;
 
@@ -250,7 +246,6 @@ const MyProfile = () => {
     }
   };
 
-  // Arkadaş fotoğraflarını yükle.
   useEffect(() => {
     let cancelled = false;
     const createdUrls = [];
@@ -334,7 +329,7 @@ const MyProfile = () => {
 
   if (!isUserLogin || !user || (!user.id && !user._id)) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-background p-5">
+      <main className="flex h-full min-h-0 w-full items-center justify-center overflow-auto bg-background p-[10px]">
         <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
             <FiUsers size={25} />
@@ -378,17 +373,17 @@ const MyProfile = () => {
   ];
 
   return (
-    <main className="h-full min-h-0 w-full min-w-0 overflow-y-auto bg-background p-3 sm:p-5 lg:overflow-hidden">
-      <div className="mx-auto flex min-h-full w-full max-w-[1500px] flex-col lg:h-full lg:min-h-0">
+    <main className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background p-[10px]">
+      <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-[1500px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm">
 
         {/* ÜST BAŞLIK */}
-        <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
               Hesabım
             </p>
 
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-text">
+            <h1 className="mt-1 text-xl font-bold tracking-tight text-text sm:text-2xl">
               Profilim
             </h1>
           </div>
@@ -404,15 +399,15 @@ const MyProfile = () => {
           </button>
         </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden p-3 lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-4 lg:p-4">
 
           {/* SOL: PROFİL KARTI */}
-          <aside className="flex min-w-0 flex-col gap-4">
-            <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-              <div className="h-24 bg-gradient-to-br from-primary-dark via-primary to-primary-light" />
+          <aside className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
+            <section className="shrink-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+              <div className="h-20 bg-gradient-to-br from-primary-dark via-primary to-primary-light" />
 
-              <div className="px-5 pb-5">
-                <div className="-mt-12 flex items-end justify-between">
+              <div className="px-4 pb-4 sm:px-5">
+                <div className="-mt-10 flex items-end justify-between">
                   <img
                     src={profileImage}
                     alt="Profil fotoğrafı"
@@ -420,7 +415,7 @@ const MyProfile = () => {
                       event.currentTarget.onerror = null;
                       event.currentTarget.src = DEFAULT_IMAGE;
                     }}
-                    className="h-24 w-24 rounded-2xl border-4 border-surface bg-background object-cover shadow-md"
+                    className="h-20 w-20 rounded-2xl border-4 border-surface bg-background object-cover shadow-md"
                   />
 
                   <div className="mb-1">
@@ -428,7 +423,7 @@ const MyProfile = () => {
                   </div>
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-3">
                   <h2 className="break-words text-xl font-bold text-text">
                     {displayName}
                   </h2>
@@ -440,7 +435,7 @@ const MyProfile = () => {
                   )}
                 </div>
 
-                <div className="mt-5 space-y-3 border-t border-border pt-4">
+                <div className="mt-4 space-y-3 border-t border-border pt-4">
                   {user.email && (
                     <div className="flex min-w-0 items-center gap-3 text-sm text-text-secondary">
                       <FiMail className="shrink-0 text-primary" />
@@ -463,7 +458,7 @@ const MyProfile = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/updateProfile")}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary-soft px-4 py-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
                 >
                   <FiEdit3 size={16} />
                   Profil bilgilerini düzenle
@@ -471,13 +466,13 @@ const MyProfile = () => {
               </div>
             </section>
 
-            <section className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+            <section className="grid shrink-0 grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-border bg-surface p-3 shadow-sm sm:p-4">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <FiCamera size={18} />
                 </div>
 
-                <p className="mt-3 text-2xl font-bold tabular-nums text-text">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-text">
                   {galleryUrls.length}
                 </p>
 
@@ -486,12 +481,12 @@ const MyProfile = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+              <div className="rounded-2xl border border-border bg-surface p-3 shadow-sm sm:p-4">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <FiUsers size={18} />
                 </div>
 
-                <p className="mt-3 text-2xl font-bold tabular-nums text-text">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-text">
                   {allFriends.length}
                 </p>
 
@@ -503,10 +498,10 @@ const MyProfile = () => {
           </aside>
 
           {/* SAĞ: FOTOĞRAFLAR VE ARKADAŞLAR */}
-          <section className="flex min-h-[500px] min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm lg:min-h-0">
+          <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
 
             {/* SEKME BAŞLIKLARI */}
-            <div className="flex shrink-0 items-center justify-between border-b border-border px-4 sm:px-6">
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-3 sm:px-6">
               <div className="flex min-w-0 gap-1">
                 {tabs.map((tab) => {
                   const Icon = tab.icon;
@@ -517,20 +512,22 @@ const MyProfile = () => {
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
-                      className={`relative flex items-center gap-2 px-3 py-4 text-sm font-semibold transition sm:px-5 ${isActive
-                        ? "text-primary"
-                        : "text-text-secondary hover:text-primary"
-                        }`}
+                      className={`relative flex items-center gap-2 px-3 py-4 text-sm font-semibold transition sm:px-5 ${
+                        isActive
+                          ? "text-primary"
+                          : "text-text-secondary hover:text-primary"
+                      }`}
                     >
                       <Icon size={17} />
 
                       <span>{tab.label}</span>
 
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] ${isActive
-                          ? "bg-primary-soft text-primary"
-                          : "bg-background text-text-muted"
-                          }`}
+                        className={`rounded-full px-2 py-0.5 text-[11px] ${
+                          isActive
+                            ? "bg-primary-soft text-primary"
+                            : "bg-background text-text-muted"
+                        }`}
                       >
                         {tab.count}
                       </span>
@@ -551,11 +548,11 @@ const MyProfile = () => {
             </div>
 
             {/* İÇERİK */}
-            <div className="min-h-0 flex-1 overflow-y-auto p-4 scrollbar-thin-green sm:p-6">
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-3 scrollbar-thin-green sm:p-5">
 
               {/* FOTOĞRAFLAR */}
               {activeTab === "photos" && (
-                <div>
+                <div className="min-w-0">
                   <div className="mb-5 flex items-center justify-between gap-3">
                     <div>
                       <h3 className="font-bold text-text">
@@ -567,7 +564,7 @@ const MyProfile = () => {
                       </p>
                     </div>
 
-                    <span className="rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary">
+                    <span className="shrink-0 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary">
                       {galleryUrls.length} fotoğraf
                     </span>
                   </div>
@@ -601,7 +598,6 @@ const MyProfile = () => {
                           key={photo.id}
                           className="group relative aspect-square min-w-0 overflow-hidden rounded-xl border border-border bg-background"
                         >
-                          {/* FOTOĞRAFI AÇ */}
                           <button
                             type="button"
                             onClick={() => setSelectedPhoto(photo.url)}
@@ -624,7 +620,6 @@ const MyProfile = () => {
                             </span>
                           </button>
 
-                          {/* FOTOĞRAFI SİL */}
                           <button
                             type="button"
                             onClick={() => handleDeletePhoto(photo)}
@@ -648,7 +643,7 @@ const MyProfile = () => {
 
               {/* ARKADAŞLAR */}
               {activeTab === "friends" && (
-                <div>
+                <div className="min-w-0">
                   <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h3 className="font-bold text-text">

@@ -53,6 +53,9 @@ const CreateComminityGroup = ({ onSave }) => {
   const handleRemoveImage = () => {
     setImageFile(null);
     setPreview(defaultImage);
+
+    const input = document.getElementById("community-image");
+    if (input) input.value = "";
   };
 
   const resetForm = () => {
@@ -93,9 +96,9 @@ const CreateComminityGroup = ({ onSave }) => {
     } catch (error) {
       setErrorMessage(
         error?.response?.data?.message ||
-        (typeof error === "string"
-          ? error
-          : "Topluluk oluşturulurken bir hata oluştu.")
+          (typeof error === "string"
+            ? error
+            : "Topluluk oluşturulurken bir hata oluştu.")
       );
     } finally {
       setLoading(false);
@@ -105,23 +108,25 @@ const CreateComminityGroup = ({ onSave }) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
+      className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
     >
-      <div className="flex items-center gap-3 border-b border-border bg-background/70 px-5 py-4 sm:px-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
+      <div className="flex shrink-0 items-center gap-3 border-b border-border bg-background/70 px-4 py-4 sm:px-6">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
           <FiGlobe size={22} />
         </div>
-        <div>
+
+        <div className="min-w-0">
           <h2 className="text-base font-bold text-text sm:text-lg">
             Create Community
           </h2>
+
           <p className="mt-0.5 text-xs text-text-muted">
             Build a new community and bring people together.
           </p>
         </div>
       </div>
 
-      <div className="space-y-6 p-5 sm:p-7">
+      <div className="min-h-0 w-full min-w-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
         <div className="flex flex-col items-center">
           <div className="group relative">
             <img
@@ -163,6 +168,7 @@ const CreateComminityGroup = ({ onSave }) => {
             <FiImage className="mr-1 inline" size={14} />
             Community photo
           </p>
+
           <p className="mt-1 text-xs text-text-muted">
             JPEG, PNG or WEBP · Max 5 MB
           </p>
@@ -185,7 +191,7 @@ const CreateComminityGroup = ({ onSave }) => {
             placeholder="Enter community name"
             maxLength={60}
             required
-            className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:ring-4 focus:ring-primary/10"
           />
 
           <p className="mt-1 text-right text-xs text-text-muted">
@@ -208,7 +214,7 @@ const CreateComminityGroup = ({ onSave }) => {
             placeholder="Tell people what your community is about..."
             rows={5}
             maxLength={500}
-            className="w-full resize-y rounded-xl border border-border bg-surface px-4 py-3 text-sm leading-6 text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:ring-4 focus:ring-primary/10"
+            className="w-full resize-y rounded-xl border border-border bg-background px-4 py-3 text-sm leading-6 text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:ring-4 focus:ring-primary/10"
           />
 
           <p className="mt-1 text-right text-xs text-text-muted">
@@ -218,6 +224,7 @@ const CreateComminityGroup = ({ onSave }) => {
 
         <div className="flex gap-3 rounded-xl border border-primary/10 bg-primary-soft p-4">
           <FiUsers className="mt-0.5 shrink-0 text-primary" size={19} />
+
           <p className="text-xs leading-5 text-primary-dark">
             Give your community a clear name and description so people can
             understand its purpose.
@@ -231,7 +238,7 @@ const CreateComminityGroup = ({ onSave }) => {
         )}
       </div>
 
-      <div className="flex flex-col-reverse gap-3 border-t border-border bg-background/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-7">
+      <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-border bg-background/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6">
         <button
           type="button"
           onClick={resetForm}

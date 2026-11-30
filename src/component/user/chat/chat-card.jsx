@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { HiUserGroup } from "react-icons/hi";
 import { FiChevronRight } from "react-icons/fi";
-import { getImageById } from "../../../api/service/image-service";;
+import { getImageById } from "../../../api/service/image-service";
 
 const DEFAULT_IMAGE = require("../../../assets/img/user.webp");
 
@@ -22,16 +22,13 @@ const ChatCard = ({
     const otherUser = otherUsers[0] || users[0] || {};
 
     const displayName = isGroup
-        ? item?.chatName || "Group conversation"
-        : `${otherUser.firstName || ""} ${otherUser.lastName || ""}`.trim() || "User";
+        ? item?.chatName || "Grup sohbeti"
+        : `${otherUser.firstName || ""} ${otherUser.lastName || ""}`.trim() || "Kullanıcı";
 
     const imageId = isGroup
         ? item?.chatProfileImage
         : otherUser.profileImage;
-console.log("SOHBET:", item);
-console.log("SOHBET KULLANICILARI:", item?.users);
-console.log("DİĞER KULLANICI:", otherUser);
-console.log("FOTOĞRAF ID:", imageId);
+
     const [imageUrl, setImageUrl] = useState(DEFAULT_IMAGE);
 
     useEffect(() => {
@@ -39,20 +36,13 @@ console.log("FOTOĞRAF ID:", imageId);
         let cancelled = false;
 
         const loadImage = async () => {
-            if (!imageId) {
-                setImageUrl(DEFAULT_IMAGE);
-                return;
-            }
+            setImageUrl(DEFAULT_IMAGE);
 
-            // ID yerine doğrudan URL gelmişse URL'yi kullan.
+            if (!imageId) return;
+
             if (
                 typeof imageId === "string" &&
-                (
-                    imageId.startsWith("http://") ||
-                    imageId.startsWith("https://") ||
-                    imageId.startsWith("data:") ||
-                    imageId.startsWith("blob:")
-                )
+                /^(https?:\/\/|data:|blob:)/.test(imageId)
             ) {
                 setImageUrl(imageId);
                 return;
@@ -104,25 +94,26 @@ console.log("FOTOĞRAF ID:", imageId);
         <button
             type="button"
             onClick={() => onClick?.(item)}
-            className={`group relative flex w-full items-center gap-3 border-b border-slate-100 px-3 py-3.5 text-left cursor-pointer transition-all duration-200 ${
-                active
-                    ? "bg-emerald-100"
-                    : "bg-white hover:!bg-emerald-50"
-            }`}
+            className={`
+                group relative flex w-full min-w-0 items-center gap-3
+                rounded-xl border px-3 py-3 text-left
+                transition-all duration-200
+                ${
+                    active
+                        ? "border-primary/20 bg-primary-soft shadow-sm"
+                        : "border-transparent bg-surface hover:border-border hover:bg-background"
+                }
+            `}
         >
             {active && (
-                <span className="absolute bottom-3 left-0 top-3 w-1 rounded-r-full bg-emerald-600" />
+                <span className="absolute bottom-3 left-0 top-3 w-1 rounded-r-full bg-primary" />
             )}
 
             <div className="relative shrink-0">
                 <img
                     src={imageUrl}
-                    alt={`${displayName} profile`}
-                    className={`h-12 w-12 rounded-full object-cover ring-2 sm:h-14 sm:w-14 ${
-                        active
-                            ? "bg-emerald-100"
-                            : "bg-white hover:bg-emerald-50"
-                    }`}
+                    alt={`${displayName} profil fotoğrafı`}
+                    className="h-12 w-12 rounded-full border-2 border-surface bg-background object-cover ring-1 ring-border sm:h-14 sm:w-14"
                     onError={(event) => {
                         event.currentTarget.onerror = null;
                         event.currentTarget.src = DEFAULT_IMAGE;
@@ -130,42 +121,40 @@ console.log("FOTOĞRAF ID:", imageId);
                 />
 
                 {isGroup && (
-                    <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-white">
+                    <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-surface bg-primary text-white">
                         <HiUserGroup size={11} />
                     </span>
                 )}
             </div>
 
             <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2 group-hover:text-emerald-600">
+                <div className="flex min-w-0 items-center justify-between gap-2">
                     <p
                         className={`truncate text-sm font-semibold ${
-                            active
-                                ? "text-emerald-900"
-                                : "text-slate-800"
+                            active ? "text-primary-dark" : "text-text"
                         }`}
                     >
                         {displayName}
                     </p>
 
                     {isGroup && (
-                        <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                        <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-primary">
                             Grup
                         </span>
                     )}
                 </div>
 
-                <p className="mt-1 truncate text-xs text-slate-400 transition-colors duration-200 group-hover:text-emerald-600">
+                <p className="mt-1 truncate text-xs text-text-muted">
                     {isGroup
                         ? `${users.length} katılımcı`
-                        : otherUser.phone || "Sohbet"}
+                        : otherUser.phone || "Bireysel sohbet"}
                 </p>
 
                 <p
                     className={`mt-1 truncate text-xs ${
                         active
-                            ? "font-medium text-emerald-700"
-                            : "text-slate-500"
+                            ? "font-medium text-primary"
+                            : "text-text-secondary"
                     }`}
                 >
                     {preview}
@@ -176,8 +165,8 @@ console.log("FOTOĞRAF ID:", imageId);
                 size={16}
                 className={`shrink-0 transition ${
                     active
-                        ? "text-emerald-600"
-                        : "text-slate-300 opacity-0 group-hover:opacity-100"
+                        ? "text-primary"
+                        : "text-text-muted opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100"
                 }`}
             />
         </button>

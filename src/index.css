@@ -3,50 +3,183 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Temel sayfa ayarları */
+/* =====================================
+   LIGHT THEME
+===================================== */
+
+:root {
+  color-scheme: light;
+
+  --color-primary: 7 94 69;
+  --color-primary-dark: 4 61 48;
+  --color-primary-light: 11 118 87;
+  --color-primary-soft: 230 242 237;
+
+  --color-background: 241 245 249;
+  --color-surface: 255 255 255;
+
+  --color-gray-custom: 100 116 139;
+  --color-gray-dark: 51 65 85;
+  --color-gray-light: 226 232 240;
+  --color-gray-soft: 241 245 249;
+
+  --color-text: 30 41 59;
+  --color-text-secondary: 100 116 139;
+  --color-text-muted: 148 163 184;
+
+  --color-border: 226 232 240;
+
+  --color-danger: 220 38 38;
+  --color-danger-dark: 185 28 28;
+  --color-danger-light: 254 226 226;
+}
+
+/* =====================================
+   DARK THEME
+===================================== */
+
+.dark {
+  color-scheme: dark;
+
+  --color-primary: 7 94 69;
+  --color-primary-dark: 4 61 48;
+  --color-primary-light: 20 145 106;
+  --color-primary-soft: 15 61 49;
+
+  --color-background: 15 23 42;
+  --color-surface: 30 41 59;
+
+  --color-gray-custom: 148 163 184;
+  --color-gray-dark: 203 213 225;
+  --color-gray-light: 51 65 85;
+  --color-gray-soft: 30 41 59;
+
+  --color-text: 241 245 249;
+  --color-text-secondary: 203 213 225;
+  --color-text-muted: 148 163 184;
+
+  --color-border: 51 65 85;
+
+  --color-danger: 248 113 113;
+  --color-danger-dark: 220 38 38;
+  --color-danger-light: 69 10 10;
+}
+
+/* =====================================
+   GLOBAL LAYOUT
+===================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #root {
   width: 100%;
-  min-height: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   margin: 0;
 }
 
-/* Uygulamanın ana yüksekliği */
-html,
-body,
-#root {
-  height: 100%;
+html {
+  overflow: hidden;
 }
 
-/* İnce yeşil scrollbar */
-.custom-scrollbar {
+body {
+  overflow: hidden;
+  background: rgb(var(--color-background));
+  color: rgb(var(--color-text));
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =====================================
+   APPLICATION SCREEN
+===================================== */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.app-content {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* =====================================
+   INTERNAL SCROLL AREAS
+===================================== */
+
+.custom-scrollbar,
+.app-scroll {
+  min-width: 0;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #075E45 transparent;
+  scrollbar-color: rgb(var(--color-primary)) transparent;
 }
 
-.custom-scrollbar::-webkit-scrollbar {
+.custom-scrollbar::-webkit-scrollbar,
+.app-scroll::-webkit-scrollbar {
   width: 5px;
+  height: 5px;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
+.custom-scrollbar::-webkit-scrollbar-track,
+.app-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #075E45;
+.custom-scrollbar::-webkit-scrollbar-thumb,
+.app-scroll::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-primary));
   border-radius: 10px;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #043D30;
+/* =====================================
+   STICKY HEADERS
+===================================== */
+
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  flex-shrink: 0;
+  background: rgb(var(--color-surface));
 }
 
-/* Giriş ve kayıt sayfaları */
+/* =====================================
+   AUTH PAGES
+===================================== */
+
 .auth-page {
+  width: 100%;
   height: 100dvh;
   overflow: hidden;
+}
+
+/* =====================================
+   SMALL SCREENS
+===================================== */
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 8px;
+  }
 }

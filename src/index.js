@@ -14,13 +14,15 @@ import reportWebVitals from "./reportWebVitals";
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
 root.render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <Provider store={store}>
-        <App />
-      </Provider>
-    </BrowserRouter>
-  </React.StrictMode>
+    <React.StrictMode>
+        <BrowserRouter>
+            <Provider store={store}>
+                <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden">
+                    <App />
+                </div>
+            </Provider>
+        </BrowserRouter>
+    </React.StrictMode>
 );
 
 reportWebVitals();

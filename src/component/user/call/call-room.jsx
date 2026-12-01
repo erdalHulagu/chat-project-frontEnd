@@ -13,6 +13,16 @@ import {
   getGroupLiveKitToken,
 } from "../../../api/service/livekit-service";
 
+import {
+  FiMic,
+  FiMicOff,
+  FiVideo,
+  FiVideoOff,
+  FiPhoneOff,
+  FiVolume2,
+  FiUsers,
+} from "react-icons/fi";
+
 const TrackView = ({ track, onPlaybackBlocked }) => {
   const elementRef = useRef(null);
 
@@ -23,7 +33,6 @@ const TrackView = ({ track, onPlaybackBlocked }) => {
 
     track.attach(element);
 
-    // Tarayıcıda medya oynatmayı başlat.
     const playPromise = element.play();
 
     if (playPromise && typeof playPromise.catch === "function") {
@@ -48,7 +57,7 @@ const TrackView = ({ track, onPlaybackBlocked }) => {
         autoPlay
         playsInline
         muted
-        className="h-full w-full rounded-xl bg-black object-cover"
+        className="absolute inset-0 h-full w-full rounded-2xl bg-slate-950 object-cover"
       />
     );
   }
@@ -83,7 +92,6 @@ const CallRoom = ({
   const [audioPlaybackBlocked, setAudioPlaybackBlocked] =
     useState(false);
 
-  // Track listesini güncelle
   const addTrack = useCallback((track) => {
     setTracks((previous) => {
       if (previous.some((item) => item.sid === track.sid)) {
@@ -100,12 +108,10 @@ const CallRoom = ({
     );
   }, []);
 
-  // Ses oynatma engelini bildir
   const handlePlaybackBlocked = useCallback(() => {
     setAudioPlaybackBlocked(true);
   }, []);
 
-  // LiveKit bağlantısı
   useEffect(() => {
     let mounted = true;
 
@@ -149,7 +155,6 @@ const CallRoom = ({
 
         setConnected(true);
 
-        // Mikrofonu etkinleştir.
         try {
           await room.localParticipant.setMicrophoneEnabled(true);
 
@@ -167,7 +172,6 @@ const CallRoom = ({
           }
         }
 
-        // Görüntülü görüşmede kamerayı etkinleştir.
         if (callType === "video") {
           try {
             await room.localParticipant.setCameraEnabled(true);
@@ -194,7 +198,6 @@ const CallRoom = ({
             }
           }
         }
-
       } catch (err) {
         console.error("LiveKit connection error:", err);
 
@@ -216,15 +219,12 @@ const CallRoom = ({
 
     return () => {
       mounted = false;
-
       room.removeAllListeners();
       room.disconnect();
-
       roomRef.current = null;
     };
   }, [roomName, chatId, callType, addTrack, removeTrack]);
 
-  // Mikrofonu aç/kapat
   const toggleMicrophone = async () => {
     const room = roomRef.current;
 
@@ -241,7 +241,6 @@ const CallRoom = ({
     }
   };
 
-  // Kamerayı aç/kapat
   const toggleCamera = async () => {
     const room = roomRef.current;
 
@@ -268,7 +267,6 @@ const CallRoom = ({
     }
   };
 
-  // Tarayıcıda ses oynatmayı etkinleştir
   const enableAudioPlayback = async () => {
     const room = roomRef.current;
 
@@ -285,7 +283,6 @@ const CallRoom = ({
     }
   };
 
-  // Görüşmeden ayrıl
   const leaveCall = () => {
     roomRef.current?.disconnect();
     roomRef.current = null;
@@ -294,20 +291,25 @@ const CallRoom = ({
 
   if (connecting) {
     return (
-      <div className="flex min-h-64 items-center justify-center">
-        <p>Görüşmeye bağlanılıyor...</p>
+      <div className="flex min-h-64 w-full items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-200/50">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-sky-100 border-t-sky-500" />
+          <p className="text-sm font-medium text-slate-600">
+            Görüşmeye bağlanılıyor...
+          </p>
+        </div>
       </div>
     );
   }
 
   if (error && !connected) {
     return (
-      <div className="rounded-xl bg-red-50 p-5 text-center text-red-700">
-        <p>{error}</p>
+      <div className="rounded-2xl border border-red-100 bg-white p-6 text-center shadow-xl shadow-slate-200/50">
+        <p className="font-medium text-red-600">{error}</p>
 
         <button
           onClick={leaveCall}
-          className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-white"
+          className="mt-5 rounded-xl bg-red-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-200 transition hover:bg-red-600"
         >
           Kapat
         </button>
@@ -315,83 +317,166 @@ const CallRoom = ({
     );
   }
 
+  const videoTracks = tracks.filter(
+    (track) => track.kind === Track.Kind.Video
+  );
+
+  const audioTracks = tracks.filter(
+    (track) => track.kind === Track.Kind.Audio
+  );
+
+  const displayedTracks =
+    callType === "video" ? videoTracks : audioTracks;
+
   return (
-    <div className="flex w-full flex-col gap-4 rounded-2xl bg-gray-950 p-4 text-white">
+    <div className="flex max-h-full min-h-0 w-full flex-col gap-5 overflow-y-auto rounded-3xl border border-slate-200/80 bg-gradient-to-br from-white via-slate-50 to-sky-50 p-4 shadow-2xl shadow-slate-300/30 sm:p-6">
 
-      {/* Görüşme başlığı */}
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold">
-          {callType === "video"
-            ? "Görüntülü Görüşme"
-            : "Sesli Görüşme"}
-        </h2>
+      {/* Header */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-100 text-sky-600">
+            {callType === "video" ? (
+              <FiVideo size={21} />
+            ) : (
+              <FiMic size={21} />
+            )}
+          </div>
 
-        <span className="text-sm text-green-400">
-          {connected ? "Bağlandı" : "Bağlanıyor"}
-        </span>
+          <div>
+            <h2 className="text-base font-bold text-slate-800 sm:text-lg">
+              {callType === "video"
+                ? "Görüntülü Görüşme"
+                : "Sesli Görüşme"}
+            </h2>
+            <p className="text-xs text-slate-500">
+              {connected ? "Görüşme devam ediyor" : "Bağlantı kuruluyor"}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+          <span className="text-xs font-semibold text-emerald-700">
+            {connected ? "Bağlandı" : "Bağlanıyor"}
+          </span>
+        </div>
       </div>
 
       {error && (
-        <p className="rounded-lg bg-red-900/40 p-3 text-sm text-red-300">
+        <div className="shrink-0 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
           {error}
-        </p>
+        </div>
       )}
 
-      {/* Katılımcıların ses ve görüntüleri */}
-      <div className="grid min-h-48 grid-cols-1 gap-3 sm:grid-cols-2">
+      {/* Participant area */}
+      <div className="min-h-0 flex-1">
+        {callType === "video" ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {videoTracks.map((track) => (
+              <div
+                key={track.sid}
+                className="relative aspect-video min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-lg shadow-slate-900/10"
+              >
+                <TrackView
+                  track={track}
+                  onPlaybackBlocked={handlePlaybackBlocked}
+                />
 
-        {tracks.map((track) => (
-          <div
-            key={track.sid}
-            className="flex min-h-48 items-center justify-center overflow-hidden rounded-xl bg-gray-800"
-          >
-            <TrackView
-              track={track}
-              onPlaybackBlocked={handlePlaybackBlocked}
-            />
+                <div className="pointer-events-none absolute bottom-3 left-3 rounded-lg bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+                  Katılımcı
+                </div>
+              </div>
+            ))}
+
+            {videoTracks.length === 0 && (
+              <div className="col-span-full flex aspect-video min-h-48 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-center shadow-inner">
+                <div>
+                  <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">
+                    <FiUsers size={25} />
+                  </div>
+                  <p className="text-sm font-medium text-slate-600">
+                    Diğer katılımcı bekleniyor...
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Kamera görüntüsü burada görünecek
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
-        ))}
+        ) : (
+          <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 to-white p-6 shadow-inner">
+            <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-sky-100 text-sky-600 shadow-lg shadow-sky-100">
+              <FiUsers size={34} />
+            </div>
 
-        {tracks.length === 0 && (
-          <div className="col-span-full flex min-h-48 items-center justify-center rounded-xl bg-gray-800 text-sm text-gray-400">
-            Diğer katılımcı bekleniyor...
+            <p className="font-semibold text-slate-800">
+              Sesli görüşme
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              {audioTracks.length > 0
+                ? "Ses bağlantısı aktif"
+                : "Diğer katılımcı bekleniyor..."}
+            </p>
+
+            {audioTracks.map((track) => (
+              <TrackView
+                key={track.sid}
+                track={track}
+                onPlaybackBlocked={handlePlaybackBlocked}
+              />
+            ))}
           </div>
         )}
       </div>
 
-      {/* Ses oynatma izni */}
+      {/* Audio permission */}
       {audioPlaybackBlocked && (
         <button
           onClick={enableAudioPlayback}
-          className="w-full rounded-xl bg-yellow-500 px-5 py-3 font-semibold text-black hover:bg-yellow-400"
+          className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-5 py-3 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
         >
-          <span>🔊 Sesi Etkinleştir</span>
+          <FiVolume2 size={18} />
+          Sesi Etkinleştir
         </button>
       )}
 
-      {/* Görüşme kontrolleri */}
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      {/* Controls */}
+      <div className="flex shrink-0 flex-wrap items-center justify-center gap-3 border-t border-slate-200 pt-5">
 
         <button
           onClick={toggleMicrophone}
-          className="rounded-xl bg-gray-700 px-5 py-3 hover:bg-gray-600"
+          aria-label={micEnabled ? "Mikrofonu kapat" : "Mikrofonu aç"}
+          className={`flex min-w-28 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-md transition hover:-translate-y-0.5 ${
+            micEnabled
+              ? "bg-slate-100 text-slate-700 shadow-slate-200/70 hover:bg-slate-200"
+              : "bg-amber-100 text-amber-700 shadow-amber-100 hover:bg-amber-200"
+          }`}
         >
-          {micEnabled ? "Mikrofonu Kapat" : "Mikrofonu Aç"}
+          {micEnabled ? <FiMic size={18} /> : <FiMicOff size={18} />}
+          {micEnabled ? "Mikrofon Açık" : "Mikrofon Kapalı"}
         </button>
 
         {callType === "video" && (
           <button
             onClick={toggleCamera}
-            className="rounded-xl bg-gray-700 px-5 py-3 hover:bg-gray-600"
+            aria-label={cameraEnabled ? "Kamerayı kapat" : "Kamerayı aç"}
+            className={`flex min-w-28 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-md transition hover:-translate-y-0.5 ${
+              cameraEnabled
+                ? "bg-slate-100 text-slate-700 shadow-slate-200/70 hover:bg-slate-200"
+                : "bg-amber-100 text-amber-700 shadow-amber-100 hover:bg-amber-200"
+            }`}
           >
-            {cameraEnabled ? "Kamerayı Kapat" : "Kamerayı Aç"}
+            {cameraEnabled ? <FiVideo size={18} /> : <FiVideoOff size={18} />}
+            {cameraEnabled ? "Kamera Açık" : "Kamera Kapalı"}
           </button>
         )}
 
         <button
           onClick={leaveCall}
-          className="rounded-xl bg-red-600 px-5 py-3 font-semibold hover:bg-red-700"
+          className="flex min-w-28 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-red-200/70 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-300/60"
         >
+          <FiPhoneOff size={18} />
           Görüşmeden Ayrıl
         </button>
       </div>

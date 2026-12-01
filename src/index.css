@@ -96,6 +96,12 @@ body {
   overflow: hidden;
 }
 
+#root {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 body {
   background: rgb(var(--color-background));
   color: rgb(var(--color-text));
@@ -110,28 +116,68 @@ select {
   font: inherit;
 }
 
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
 /* =====================================
    APPLICATION SCREEN
 ===================================== */
 
 .app-shell {
+  position: relative;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
   min-width: 0;
   min-height: 0;
+
+  padding: 10px;
   overflow: hidden;
-  padding: 12px;
 }
 
 .app-content {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
+
   width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
+
+  overflow: hidden;
+}
+
+/* =====================================
+   FLEX AND POSITION HELPERS
+===================================== */
+
+.layout-parent {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.layout-content {
+  position: absolute;
+  inset: 10px;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
   overflow: hidden;
 }
 
@@ -140,44 +186,57 @@ select {
 ===================================== */
 
 .custom-scrollbar,
-.app-scroll {
+.app-scroll,
+.scrollbar-thin-green {
   min-width: 0;
   min-height: 0;
+
   overflow-x: hidden;
   overflow-y: auto;
+
   overscroll-behavior: contain;
+
   scrollbar-width: thin;
-  scrollbar-color: rgb(var(--scrollbar-thumb)) transparent;
+  scrollbar-color:
+    rgb(var(--scrollbar-thumb))
+    transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar,
-.app-scroll::-webkit-scrollbar {
+.app-scroll::-webkit-scrollbar,
+.scrollbar-thin-green::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track,
-.app-scroll::-webkit-scrollbar-track {
+.app-scroll::-webkit-scrollbar-track,
+.scrollbar-thin-green::-webkit-scrollbar-track {
   background: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb,
-.app-scroll::-webkit-scrollbar-thumb {
+.app-scroll::-webkit-scrollbar-thumb,
+.scrollbar-thin-green::-webkit-scrollbar-thumb {
   background: rgb(var(--scrollbar-thumb) / 0.55);
   border: 1px solid transparent;
   border-radius: 999px;
+
   -webkit-background-clip: padding-box;
   background-clip: padding-box;
+
   transition: background-color 200ms ease;
 }
 
 .custom-scrollbar:hover::-webkit-scrollbar-thumb,
-.app-scroll:hover::-webkit-scrollbar-thumb {
+.app-scroll:hover::-webkit-scrollbar-thumb,
+.scrollbar-thin-green:hover::-webkit-scrollbar-thumb {
   background: rgb(var(--scrollbar-hover) / 0.8);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover,
-.app-scroll::-webkit-scrollbar-thumb:hover {
+.app-scroll::-webkit-scrollbar-thumb:hover,
+.scrollbar-thin-green::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--scrollbar-hover));
 }
 
@@ -198,9 +257,16 @@ select {
 ===================================== */
 
 .auth-page {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
   width: 100%;
-  height: 100dvh;
+  height: 100%;
+  min-width: 0;
   min-height: 0;
+
   overflow: hidden;
 }
 
@@ -210,7 +276,7 @@ select {
 
 @media (max-width: 640px) {
   .app-shell {
-    padding: 8px;
+    padding: 10px;
   }
 }
 

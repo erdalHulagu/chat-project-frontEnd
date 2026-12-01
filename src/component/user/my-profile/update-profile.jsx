@@ -4,12 +4,12 @@ import { Form, Spinner } from "react-bootstrap";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
-
 import {
   FiArrowLeft,
   FiUser,
   FiSave,
   FiShield,
+  FiCheckCircle,
 } from "react-icons/fi";
 
 import {
@@ -157,7 +157,7 @@ const UpdateProfile = () => {
   });
 
   const inputClass =
-    "w-full min-w-0 rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-muted focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60";
+    "w-full min-w-0 rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none transition-all duration-200 placeholder:text-text-muted hover:border-primary/40 focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-60";
 
   const labelClass =
     "mb-2 block text-sm font-semibold text-text";
@@ -173,44 +173,67 @@ const UpdateProfile = () => {
     }`;
   };
 
-  const renderField = (name, label, type = "text") => (
-    <div key={name} className="min-w-0">
-      <label htmlFor={name} className={labelClass}>
-        {label}
-      </label>
+  const renderField = (
+    name,
+    label,
+    type = "text",
+    autoComplete = "off"
+  ) => {
+    const hasError =
+      formik.touched[name] && formik.errors[name];
 
-      <input
-        id={name}
-        name={name}
-        type={type}
-        className={getInputClass(name)}
-        value={formik.values[name]}
-        onChange={formik.handleChange}
-        onBlur={formik.handleBlur}
-        disabled={loading || name === "email"}
-        placeholder={`${label} girin`}
-      />
+    return (
+      <div key={name} className="min-w-0">
+        <label htmlFor={name} className={labelClass}>
+          {label}
+          {name !== "email" && (
+            <span className="ml-1 text-primary">*</span>
+          )}
+        </label>
 
-      {formik.touched[name] && formik.errors[name] && (
-        <p className="mt-1.5 text-xs font-medium text-red-600">
-          {formik.errors[name]}
-        </p>
-      )}
-    </div>
-  );
+        <input
+          id={name}
+          name={name}
+          type={type}
+          autoComplete={autoComplete}
+          className={getInputClass(name)}
+          value={formik.values[name]}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          disabled={loading || name === "email"}
+          placeholder={`${label} girin`}
+          aria-invalid={Boolean(hasError)}
+          aria-describedby={hasError ? `${name}-error` : undefined}
+        />
+
+        {hasError && (
+          <p
+            id={`${name}-error`}
+            className="mt-1.5 text-xs font-medium text-red-600"
+          >
+            {formik.errors[name]}
+          </p>
+        )}
+      </div>
+    );
+  };
 
   if (!isUserLogin) return null;
 
+  const hasChanges = formik.dirty || hasNewImage;
+
   return (
-    <main className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background p-[10px]">
+    <main className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background">
       <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl min-w-0 flex-col overflow-hidden">
+
         {/* Sayfa başlığı */}
         <div className="mb-4 flex shrink-0 items-center gap-3">
           <button
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Geri dön"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-secondary transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+            disabled={loading}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-secondary shadow-sm transition-all hover:border-primary/40 hover:bg-primary-soft hover:text-primary disabled:opacity-50"
           >
             <FiArrowLeft size={19} />
           </button>
@@ -219,18 +242,20 @@ const UpdateProfile = () => {
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
               Hesap ayarları
             </p>
-            <h1 className="mt-1 text-xl font-bold text-text sm:text-2xl">
+
+            <h1 className="mt-1 truncate text-xl font-bold text-text sm:text-2xl">
               Profili düzenle
             </h1>
           </div>
         </div>
 
+        {/* Profil düzenleme paneli */}
         <Form
           onSubmit={formik.handleSubmit}
           className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
         >
-          {/* Panel üst başlığı */}
-          <div className="flex shrink-0 items-center gap-3 border-b border-border px-5 py-4 sm:px-7">
+          {/* Panel başlığı */}
+          <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-4 sm:px-7">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
               <FiUser size={21} />
             </div>
@@ -239,20 +264,28 @@ const UpdateProfile = () => {
               <h2 className="font-bold text-text">
                 Kişisel bilgiler
               </h2>
+
               <p className="mt-1 text-xs text-text-secondary">
-                Profil fotoğrafınızı ve hesap bilgilerinizi güncelleyin.
+                Profil fotoğrafınızı ve hesap bilgilerinizi yönetin.
               </p>
+            </div>
+
+            <div className="ml-auto hidden shrink-0 items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary sm:flex">
+              <FiShield size={13} />
+              Güvenli profil
             </div>
           </div>
 
-          {/* Kaydırılabilir içerik */}
-          <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 overflow-y-auto overflow-x-hidden lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.7fr)] lg:overflow-hidden">
-            {/* Sol: Profil fotoğrafı */}
-            <aside className="min-w-0 border-b border-border bg-background/60 p-5 sm:p-7 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+          {/* Ana içerik */}
+          <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 overflow-y-auto overflow-x-hidden lg:grid-cols-[minmax(230px,0.8fr)_minmax(0,1.7fr)] lg:overflow-hidden">
+
+            {/* Sol bölüm: Profil fotoğrafı */}
+            <aside className="min-h-0 min-w-0 border-b border-border bg-background/60 p-5 sm:p-7 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:overscroll-contain">
               <div className="mb-5">
                 <h3 className="text-sm font-bold text-text">
                   Profil fotoğrafı
                 </h3>
+
                 <p className="mt-1 text-xs leading-5 text-text-secondary">
                   Hesabınızda görüntülenecek fotoğrafı seçin.
                 </p>
@@ -262,27 +295,73 @@ const UpdateProfile = () => {
                 ref={imageRef}
                 onFileChange={setHasNewImage}
               />
+
+              <div className="mt-6 rounded-xl border border-border bg-surface p-4">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                    <FiCheckCircle size={17} />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-text">
+                      Fotoğraf önerisi
+                    </p>
+
+                    <p className="mt-1 text-xs leading-5 text-text-secondary">
+                      Daha iyi bir görünüm için yüzünüzün net göründüğü,
+                      aydınlık bir fotoğraf kullanabilirsiniz.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </aside>
 
-            {/* Sağ: Form alanları */}
-            <section className="min-w-0 p-5 sm:p-7 lg:overflow-y-auto">
+            {/* Sağ bölüm: Form alanları */}
+            <section className="min-h-0 min-w-0 p-5 sm:p-7 lg:overflow-y-auto lg:overscroll-contain">
               <div className="mb-6">
                 <h3 className="text-sm font-bold text-text">
                   Hesap bilgileri
                 </h3>
+
                 <p className="mt-1 text-xs text-text-secondary">
-                  Bilgilerinizi kontrol edin ve gerekli değişiklikleri yapın.
+                  Kişisel bilgilerinizi kontrol edin ve güncelleyin.
                 </p>
               </div>
 
               <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
-                {renderField("firstName", "Ad")}
-                {renderField("lastName", "Soyad")}
-                {renderField("phone", "Telefon", "tel")}
-                {renderField("email", "E-posta", "email")}
+                {renderField(
+                  "firstName",
+                  "Ad",
+                  "text",
+                  "given-name"
+                )}
+
+                {renderField(
+                  "lastName",
+                  "Soyad",
+                  "text",
+                  "family-name"
+                )}
+
+                {renderField(
+                  "phone",
+                  "Telefon",
+                  "tel",
+                  "tel"
+                )}
+
+                {renderField(
+                  "email",
+                  "E-posta",
+                  "email",
+                  "email"
+                )}
 
                 <div className="min-w-0 sm:col-span-2">
-                  <label htmlFor="address" className={labelClass}>
+                  <label
+                    htmlFor="address"
+                    className={labelClass}
+                  >
                     Adres
                   </label>
 
@@ -296,52 +375,85 @@ const UpdateProfile = () => {
                     onBlur={formik.handleBlur}
                     disabled={loading}
                     placeholder="Adresinizi girin"
+                    aria-invalid={Boolean(
+                      formik.touched.address && formik.errors.address
+                    )}
+                    aria-describedby={
+                      formik.touched.address && formik.errors.address
+                        ? "address-error"
+                        : undefined
+                    }
                   />
 
                   {formik.touched.address && formik.errors.address && (
-                    <p className="mt-1.5 text-xs font-medium text-red-600">
+                    <p
+                      id="address-error"
+                      className="mt-1.5 text-xs font-medium text-red-600"
+                    >
                       {formik.errors.address}
                     </p>
                   )}
                 </div>
 
-                {renderField("postCode", "Posta kodu")}
+                {renderField(
+                  "postCode",
+                  "Posta kodu",
+                  "text",
+                  "postal-code"
+                )}
               </div>
 
-              <div className="mt-6 flex items-start gap-3 rounded-xl border border-primary/15 bg-primary-soft/60 p-3">
+              {/* Bilgilendirme */}
+              <div className="mt-6 flex items-start gap-3 rounded-xl border border-primary/15 bg-primary-soft/60 p-4">
                 <FiShield
                   className="mt-0.5 shrink-0 text-primary"
-                  size={17}
+                  size={18}
                 />
-                <p className="text-xs leading-5 text-text-secondary">
-                  Hesap bilgileriniz yalnızca profilinizi güncellemek için kullanılır.
-                </p>
+
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-text">
+                    Bilgileriniz güvende
+                  </p>
+
+                  <p className="mt-1 text-xs leading-5 text-text-secondary">
+                    Hesap bilgileriniz profilinizi güncellemek amacıyla
+                    kullanılır. E-posta adresiniz bu ekrandan değiştirilemez.
+                  </p>
+                </div>
               </div>
             </section>
           </div>
 
           {/* Alt işlem alanı */}
-          <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-background/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-            <p className="text-xs text-text-secondary">
-              {hasNewImage || formik.dirty
-                ? "Kaydedilmemiş değişiklikleriniz var."
-                : "Henüz bir değişiklik yapmadınız."}
-            </p>
+          <div className="flex shrink-0 flex-col gap-3 border-t border-border bg-background/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  hasChanges ? "bg-amber-500" : "bg-emerald-500"
+                }`}
+              />
+
+              <p className="truncate text-xs text-text-secondary">
+                {hasChanges
+                  ? "Kaydedilmemiş değişiklikleriniz var."
+                  : "Tüm bilgiler güncel."}
+              </p>
+            </div>
 
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
               <button
                 type="button"
                 onClick={() => navigate(-1)}
                 disabled={loading}
-                className="rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-text-secondary transition hover:bg-background disabled:opacity-50"
+                className="rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-text-secondary transition hover:border-primary/30 hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
               >
                 İptal
               </button>
 
               <button
                 type="submit"
-                disabled={loading || (!formik.dirty && !hasNewImage)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={loading || !hasChanges}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-primary-dark hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
               >
                 {loading ? (
                   <>

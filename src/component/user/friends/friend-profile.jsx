@@ -13,14 +13,12 @@ import {
     getAllUser,
     getMyFriend,
     addUserAsFriend,
-    
 } from "../../../api/service/user-service";
 
-import { 
+import {
     getImageById,
     getMyFriendImages,
-    
- } from "../../../api/service/image-service";
+} from "../../../api/service/image-service";
 
 import {
     setFriendProfile,
@@ -29,43 +27,26 @@ import {
 
 const DEFAULT_IMAGE = require("../../../assets/img/user.webp");
 
-// API cevabının gerçek verisini alır.
 const getResponseData = (response) =>
     response?.data?.data ?? response?.data ?? response;
 
-// Hem kullanıcı nesnesinden hem de doğrudan ID değerinden ID alır.
 const getUserId = (user) => {
     if (user === null || user === undefined) return null;
 
-    if (
-        typeof user === "string" ||
-        typeof user === "number"
-    ) {
+    if (typeof user === "string" || typeof user === "number") {
         return user;
     }
 
-    return (
-        user.id ??
-        user.userId ??
-        user.user_id ??
-        null
-    );
+    return user.id ?? user.userId ?? user.user_id ?? null;
 };
 
 const getUserName = (user) => {
-    if (!user || typeof user !== "object") {
-        return "Kullanıcı";
-    }
+    if (!user || typeof user !== "object") return "Kullanıcı";
 
     const fullName =
         `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
 
-    return (
-        fullName ||
-        user.username ||
-        user.email ||
-        "Kullanıcı"
-    );
+    return fullName || user.username || user.email || "Kullanıcı";
 };
 
 const getProfileImageId = (user) => {
@@ -88,7 +69,6 @@ const getProfileImageId = (user) => {
     return image;
 };
 
-// API'den gelen fotoğraf ID listesini standart diziye çevirir.
 const getImageIds = (data) => {
     if (!data) return [];
 
@@ -99,11 +79,7 @@ const getImageIds = (data) => {
     }
 
     if (!Array.isArray(list) && typeof list === "object") {
-        list =
-            list.myImages ??
-            list.images ??
-            list.content ??
-            [];
+        list = list.myImages ?? list.images ?? list.content ?? [];
     }
 
     if (!Array.isArray(list) && list instanceof Set) {
@@ -133,8 +109,7 @@ const getFriendList = (friends) => {
 
     if (Array.isArray(friends)) {
         return friends.filter(
-            (friend) =>
-                friend !== null && friend !== undefined
+            (friend) => friend !== null && friend !== undefined
         );
     }
 
@@ -145,12 +120,7 @@ const getFriendList = (friends) => {
     return [];
 };
 
-// Görseli ID üzerinden backend'den yükler.
-const UserImage = ({
-    imageId,
-    alt,
-    className = "",
-}) => {
+const UserImage = ({ imageId, alt, className = "" }) => {
     const [imageUrl, setImageUrl] = useState(null);
 
     useEffect(() => {
@@ -176,8 +146,8 @@ const UserImage = ({
                     response.data instanceof Blob
                         ? response.data
                         : new Blob([response.data], {
-                              type: contentType,
-                          });
+                            type: contentType,
+                        });
 
                 if (!blob.size) {
                     throw new Error("Görsel verisi boş geldi.");
@@ -215,25 +185,24 @@ const UserImage = ({
         <img
             src={imageUrl || DEFAULT_IMAGE}
             alt={alt || "Kullanıcı fotoğrafı"}
+            onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = DEFAULT_IMAGE;
+            }}
             className={className}
         />
     );
 };
 
-// Arkadaş önerisi kartı.
-const UserCard = ({
-    user,
-    onAddFriend,
-    adding,
-}) => {
+const UserCard = ({ user, onAddFriend, adding }) => {
     const userId = getUserId(user);
 
     return (
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-sm">
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-md shadow-slate-900/10 transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg">
             <UserImage
                 imageId={getProfileImageId(user)}
                 alt={getUserName(user)}
-                className="h-12 w-12 shrink-0 rounded-full object-cover"
+                className="h-12 w-12 shrink-0 rounded-full border border-border object-cover"
             />
 
             <div className="min-w-0 flex-1">
@@ -250,7 +219,7 @@ const UserCard = ({
                 type="button"
                 onClick={() => onAddFriend(userId)}
                 disabled={adding || !userId}
-                className="shrink-0 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                className="shrink-0 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
                 {adding ? "Ekleniyor..." : "Ekle"}
             </button>
@@ -258,9 +227,7 @@ const UserCard = ({
     );
 };
 
-const FriendProfile = ({
-    friendId: receivedFriendId,
-}) => {
+const FriendProfile = ({ friendId: receivedFriendId }) => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
 
@@ -291,10 +258,6 @@ const FriendProfile = ({
     const [error, setError] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
 
-    // ---------------------------------------------------------
-    // PROFİLİ VE ARKADAŞ ÖNERİLERİNİ YÜKLE
-    // ---------------------------------------------------------
-
     const loadProfile = useCallback(async () => {
         if (!friendId) {
             setProfile(null);
@@ -321,7 +284,7 @@ const FriendProfile = ({
                 console.error(
                     "Kullanıcı önerileri yüklenemedi:",
                     usersResult.reason?.response?.data ||
-                        usersResult.reason
+                    usersResult.reason
                 );
             }
 
@@ -352,9 +315,7 @@ const FriendProfile = ({
 
             const allUsers = Array.isArray(usersData)
                 ? usersData
-                : usersData?.content ??
-                  usersData?.users ??
-                  [];
+                : usersData?.content ?? usersData?.users ?? [];
 
             setCurrentUser(currentUserData);
             setProfile(friendData);
@@ -368,28 +329,20 @@ const FriendProfile = ({
                 currentUserData?.friends
             );
 
-            const reduxFriends = getFriendList(
-                reduxFriendList
-            );
+            const reduxFriends = getFriendList(reduxFriendList);
 
             const existingFriendIds = [
                 ...currentFriends,
                 ...reduxFriends,
             ]
                 .map(getUserId)
-                .filter(
-                    (id) =>
-                        id !== null &&
-                        id !== undefined
-                )
+                .filter((id) => id !== null && id !== undefined)
                 .map(String);
 
             const filteredUsers = allUsers.filter((user) => {
                 const id = getUserId(user);
 
-                if (id === null || id === undefined) {
-                    return false;
-                }
+                if (id === null || id === undefined) return false;
 
                 const stringId = String(id);
 
@@ -411,8 +364,8 @@ const FriendProfile = ({
 
             setError(
                 err?.response?.data?.message ||
-                    err?.message ||
-                    "Profil bilgileri yüklenirken bir hata oluştu."
+                err?.message ||
+                "Profil bilgileri yüklenirken bir hata oluştu."
             );
         } finally {
             setLoading(false);
@@ -422,10 +375,6 @@ const FriendProfile = ({
     useEffect(() => {
         loadProfile();
     }, [loadProfile]);
-
-    // ---------------------------------------------------------
-    // ARKADAŞIN FOTOĞRAFLARINI YÜKLE
-    // ---------------------------------------------------------
 
     const loadPhotos = useCallback(async () => {
         if (!friendId) {
@@ -452,16 +401,10 @@ const FriendProfile = ({
         }
     }, [friendId]);
 
-    // Fotoğraflar profil açıldığında yüklenir.
-    // Böylece fotoğraf sayısı da doğru gösterilir.
     useEffect(() => {
         setPhotos([]);
         loadPhotos();
     }, [loadPhotos]);
-
-    // ---------------------------------------------------------
-    // ARKADAŞ EKLE
-    // ---------------------------------------------------------
 
     const handleAddFriend = async (targetId) => {
         if (
@@ -481,8 +424,7 @@ const FriendProfile = ({
 
             const addedUser = suggestions.find(
                 (user) =>
-                    String(getUserId(user)) ===
-                    String(targetId)
+                    String(getUserId(user)) === String(targetId)
             );
 
             if (addedUser) {
@@ -492,32 +434,25 @@ const FriendProfile = ({
             setSuggestions((previous) =>
                 previous.filter(
                     (user) =>
-                        String(getUserId(user)) !==
-                        String(targetId)
+                        String(getUserId(user)) !== String(targetId)
                 )
             );
 
             setCurrentUser((previous) => {
                 if (!previous) return previous;
 
-                const oldFriends = getFriendList(
-                    previous.friends
-                );
+                const oldFriends = getFriendList(previous.friends);
 
                 const alreadyAdded = oldFriends.some(
                     (friend) =>
-                        String(getUserId(friend)) ===
-                        String(targetId)
+                        String(getUserId(friend)) === String(targetId)
                 );
 
                 if (alreadyAdded) return previous;
 
                 return {
                     ...previous,
-                    friends: [
-                        ...oldFriends,
-                        targetId,
-                    ],
+                    friends: [...oldFriends, targetId],
                 };
             });
 
@@ -532,48 +467,31 @@ const FriendProfile = ({
 
             setError(
                 err?.response?.data?.message ||
-                    "Arkadaş eklenirken bir hata oluştu."
+                "Arkadaş eklenirken bir hata oluştu."
             );
         } finally {
             setAddingId(null);
         }
     };
 
-    // ---------------------------------------------------------
-    // ARKADAŞ ÖNERİLERİNİ ARA
-    // ---------------------------------------------------------
-
     const filteredSuggestions = useMemo(() => {
-        const value = search
-            .trim()
-            .toLocaleLowerCase("tr");
+        const value = search.trim().toLocaleLowerCase("tr");
 
         if (!value) return suggestions;
 
         return suggestions.filter((user) => {
-            const name = getUserName(user)
-                .toLocaleLowerCase("tr");
+            const name = getUserName(user).toLocaleLowerCase("tr");
+            const email = (user.email ?? "").toLocaleLowerCase("tr");
 
-            const email = (user.email ?? "")
-                .toLocaleLowerCase("tr");
-
-            return (
-                name.includes(value) ||
-                email.includes(value)
-            );
+            return name.includes(value) || email.includes(value);
         });
     }, [suggestions, search]);
 
-    // ---------------------------------------------------------
-    // YÜKLENİYOR
-    // ---------------------------------------------------------
-
     if (loading) {
         return (
-            <div className="flex min-h-[60vh] items-center justify-center">
+            <div className="flex h-full min-h-0 w-full items-center justify-center overflow-hidden bg-background">
                 <div className="text-center">
                     <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-primary-soft border-t-primary" />
-
                     <p className="mt-4 text-sm text-text-secondary">
                         Profil yükleniyor...
                     </p>
@@ -582,17 +500,11 @@ const FriendProfile = ({
         );
     }
 
-    // ---------------------------------------------------------
-    // PROFİL HATASI
-    // ---------------------------------------------------------
-
     if (error && !profile) {
         return (
-            <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-                <div className="rounded-2xl border border-border bg-surface p-8 shadow-sm">
-                    <div className="mb-4 text-4xl">
-                        😕
-                    </div>
+            <div className="flex h-full min-h-0 w-full items-center justify-center overflow-hidden bg-background p-4">
+                <div className="w-full max-w-2xl rounded-2xl border border-border bg-surface p-8 text-center shadow-lg shadow-slate-900/10">
+                    <div className="mb-4 text-4xl">😕</div>
 
                     <h2 className="text-xl font-bold text-text">
                         Profil görüntülenemedi
@@ -605,7 +517,7 @@ const FriendProfile = ({
                     <button
                         type="button"
                         onClick={loadProfile}
-                        className="mt-6 rounded-xl bg-primary px-5 py-2.5 font-semibold text-white"
+                        className="mt-6 rounded-xl bg-primary px-5 py-2.5 font-semibold text-white shadow-sm transition hover:bg-primary-dark"
                     >
                         Tekrar dene
                     </button>
@@ -617,69 +529,57 @@ const FriendProfile = ({
     if (!profile) return null;
 
     const profileImageId = getProfileImageId(profile);
-
-    const profileFriends = getFriendList(
-        profile.friends
-    );
-
+    const profileFriends = getFriendList(profile.friends);
     const friendCount = profileFriends.length;
 
-    // ---------------------------------------------------------
-    // PROFİL EKRANI
-    // ---------------------------------------------------------
-
     return (
-        <div className="min-h-screen bg-background px-4 py-8">
-            <div className="mx-auto max-w-6xl">
+        <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-background">
+            {/* Ana profil alanı: sayfanın kendisi kaymaz */}
+            <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-6xl flex-1 flex-col gap-4 overflow-hidden p-3 sm:gap-5 sm:p-4 lg:p-5">
 
-                {/* Profil başlığı */}
+                {/* Profil başlığı sabit */}
+                <div className="shrink-0 overflow-hidden rounded-3xl border border-border bg-surface shadow-lg shadow-slate-900/10">
+                    <div className="relative h-24 bg-gradient-to-r from-primary-dark via-primary to-primary-light sm:h-32" />
 
-                <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
-                    <div className="relative h-40 bg-gradient-to-r from-primary-dark via-primary to-primary-light sm:h-52" />
-
-                    <div className="relative px-5 pb-6 sm:px-8">
-                        <div className="-mt-16 flex flex-col items-center gap-4 sm:-mt-20 sm:flex-row sm:items-end">
+                    <div className="relative px-4 pb-4 sm:px-8 sm:pb-5">
+                        <div className="-mt-12 flex flex-col items-center gap-3 sm:-mt-16 sm:flex-row sm:items-end">
                             <UserImage
                                 imageId={profileImageId}
                                 alt={getUserName(profile)}
-                                className="h-32 w-32 rounded-full border-4 border-surface bg-surface object-cover shadow-lg sm:h-40 sm:w-40"
+                                className="h-24 w-24 rounded-full border-4 border-surface bg-surface object-cover shadow-xl shadow-slate-900/20 sm:h-32 sm:w-32"
                             />
 
                             <div className="min-w-0 flex-1 pb-1 text-center sm:text-left">
-                                <h1 className="text-2xl font-bold text-text sm:text-3xl">
+                                <h1 className="break-words text-xl font-bold text-text sm:text-2xl">
                                     {getUserName(profile)}
                                 </h1>
 
                                 <p className="mt-1 truncate text-sm text-text-secondary">
-                                    {profile.email ||
-                                        profile.username ||
-                                        ""}
+                                    {profile.email || profile.username || ""}
                                 </p>
 
                                 {profile.bio && (
-                                    <p className="mt-3 max-w-2xl text-sm leading-relaxed text-text-secondary">
+                                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary">
                                         {profile.bio}
                                     </p>
                                 )}
                             </div>
                         </div>
 
-                        <div className="mt-7 grid grid-cols-2 gap-3 border-t border-border pt-5 sm:max-w-md">
-                            <div className="rounded-2xl bg-background p-4 text-center">
-                                <p className="text-2xl font-bold text-primary">
+                        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 sm:mt-5 sm:max-w-md">
+                            <div className="rounded-2xl border border-border bg-background p-3 text-center shadow-md shadow-slate-900/10">
+                                <p className="text-xl font-bold text-primary">
                                     {friendCount}
                                 </p>
-
                                 <p className="mt-1 text-xs text-text-secondary">
                                     Arkadaş
                                 </p>
                             </div>
 
-                            <div className="rounded-2xl bg-background p-4 text-center">
-                                <p className="text-2xl font-bold text-primary">
+                            <div className="rounded-2xl border border-border bg-background p-3 text-center shadow-md shadow-slate-900/10">
+                                <p className="text-xl font-bold text-primary">
                                     {photos.length}
                                 </p>
-
                                 <p className="mt-1 text-xs text-text-secondary">
                                     Fotoğraf
                                 </p>
@@ -688,66 +588,58 @@ const FriendProfile = ({
                     </div>
                 </div>
 
-                {/* Başarı ve hata mesajları */}
-
+                {/* Mesaj alanları sabit */}
                 {error && (
-                    <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <div className="shrink-0 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow-sm">
                         {error}
                     </div>
                 )}
 
                 {successMessage && (
-                    <div className="mt-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                    <div className="shrink-0 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 shadow-sm">
                         {successMessage}
                     </div>
                 )}
 
-                <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {/* Alt içerik alanı: kendi içinde scroll yok */}
+                <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-3 lg:gap-5">
 
-                    {/* Ana içerik */}
+                    {/* Arkadaşlar / Fotoğraflar paneli */}
+                    <div className="flex min-h-0 min-w-0 flex-col overflow-hidden lg:col-span-2">
+                        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-lg shadow-slate-900/10">
 
-                    <div className="lg:col-span-2">
-                        <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-
-                            {/* Sekmeler */}
-
-                            <div className="flex border-b border-border">
+                            {/* Sekmeler sabit */}
+                            <div className="flex shrink-0 border-b border-border">
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        setActiveTab("friends")
-                                    }
-                                    className={`flex-1 px-4 py-4 text-sm font-semibold transition ${
-                                        activeTab === "friends"
-                                            ? "border-b-2 border-primary text-primary"
+                                    onClick={() => setActiveTab("friends")}
+                                    className={`flex-1 px-4 py-3 text-sm font-semibold transition ${activeTab === "friends"
+                                            ? "border-b-2 border-primary bg-primary-soft/30 text-primary"
                                             : "text-text-secondary hover:bg-background"
-                                    }`}
+                                        }`}
                                 >
                                     👥 Arkadaşlar
                                 </button>
 
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        setActiveTab("photos")
-                                    }
-                                    className={`flex-1 px-4 py-4 text-sm font-semibold transition ${
-                                        activeTab === "photos"
-                                            ? "border-b-2 border-primary text-primary"
+                                    onClick={() => setActiveTab("photos")}
+                                    className={`flex-1 px-4 py-3 text-sm font-semibold transition ${activeTab === "photos"
+                                            ? "border-b-2 border-primary bg-primary-soft/30 text-primary"
                                             : "text-text-secondary hover:bg-background"
-                                    }`}
+                                        }`}
                                 >
                                     📷 Fotoğraflar
                                 </button>
                             </div>
 
-                            <div className="p-5 sm:p-6">
+                            {/* İçerik alanı sabit; sadece liste kutusu kayar */}
+                            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-4 sm:p-5">
 
                                 {/* Arkadaşlar */}
-
                                 {activeTab === "friends" && (
-                                    <div>
-                                        <div className="mb-5">
+                                    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                                        <div className="mb-4 shrink-0">
                                             <h2 className="text-lg font-bold text-text">
                                                 {getUserName(profile)} adlı kullanıcının arkadaşları
                                             </h2>
@@ -758,86 +650,68 @@ const FriendProfile = ({
                                         </div>
 
                                         {profileFriends.length > 0 ? (
-                                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                                {profileFriends.map(
-                                                    (friend, index) => {
-                                                        const friendObject =
-                                                            friend &&
-                                                            typeof friend === "object"
-                                                                ? friend
-                                                                : null;
+                                            <div className="grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto overscroll-contain pr-1 scrollbar-thin-green sm:grid-cols-2">
+                                                {profileFriends.map((friend, index) => {
+                                                    const friendObject =
+                                                        friend && typeof friend === "object"
+                                                            ? friend
+                                                            : null;
 
-                                                        const id =
-                                                            getUserId(friend);
+                                                    const id = getUserId(friend);
 
-                                                        return (
-                                                            <button
-                                                                type="button"
-                                                                key={
-                                                                    id ??
-                                                                    index
+                                                    return (
+                                                        <button
+                                                            type="button"
+                                                            key={id ?? index}
+                                                            onClick={() => {
+                                                                if (id) {
+                                                                    navigate(`/friendProfile/${id}`);
                                                                 }
-                                                                onClick={() => {
-                                                                    if (id) {
-                                                                        navigate(
-                                                                            `/friendProfile/${id}`
-                                                                        );
-                                                                    }
-                                                                }}
-                                                                disabled={!id}
-                                                                className="flex w-full items-center gap-3 rounded-2xl border border-border bg-background p-3 text-left transition hover:border-primary hover:bg-primary/5 disabled:cursor-default"
-                                                            >
-                                                                <UserImage
-                                                                    imageId={getProfileImageId(
-                                                                        friendObject
-                                                                    )}
-                                                                    alt={getUserName(
-                                                                        friendObject
-                                                                    )}
-                                                                    className="h-12 w-12 rounded-full object-cover"
-                                                                />
+                                                            }}
+                                                            disabled={!id}
+                                                            className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-background p-3 text-left shadow-md shadow-slate-900/10 transition hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:shadow-lg disabled:cursor-default"
+                                                        >
+                                                            <UserImage
+                                                                imageId={getProfileImageId(friendObject)}
+                                                                alt={getUserName(friendObject)}
+                                                                className="h-12 w-12 shrink-0 rounded-full border border-border object-cover shadow-sm"
+                                                            />
 
-                                                                <div className="min-w-0 flex-1">
-                                                                    <p className="truncate font-semibold text-text">
-                                                                        {friendObject
-                                                                            ? getUserName(
-                                                                                  friendObject
-                                                                              )
-                                                                            : `Kullanıcı #${id}`}
-                                                                    </p>
+                                                            <div className="min-w-0 flex-1">
+                                                                <p className="truncate font-semibold text-text">
+                                                                    {friendObject
+                                                                        ? getUserName(friendObject)
+                                                                        : `Kullanıcı #${id}`}
+                                                                </p>
 
-                                                                    <p className="text-xs text-text-secondary">
-                                                                        Arkadaş profiline gitmek için tıkla
-                                                                    </p>
-                                                                </div>
-                                                            </button>
-                                                        );
-                                                    }
-                                                )}
+                                                                <p className="text-xs text-text-secondary">
+                                                                    Arkadaş profiline gitmek için tıkla
+                                                                </p>
+                                                            </div>
+                                                        </button>
+                                                    );
+                                                })}
                                             </div>
                                         ) : (
-                                            <div className="rounded-2xl bg-background px-5 py-12 text-center">
-                                                <div className="text-4xl">
-                                                    👥
+                                            <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-border bg-background px-5 py-10 text-center shadow-inner">
+                                                <div>
+                                                    <div className="text-4xl">👥</div>
+                                                    <p className="mt-3 font-semibold text-text">
+                                                        Henüz arkadaş bulunmuyor
+                                                    </p>
+                                                    <p className="mt-1 text-sm text-text-secondary">
+                                                        Bu kullanıcının arkadaş listesi boş.
+                                                    </p>
                                                 </div>
-
-                                                <p className="mt-3 font-semibold text-text">
-                                                    Henüz arkadaş bulunmuyor
-                                                </p>
-
-                                                <p className="mt-1 text-sm text-text-secondary">
-                                                    Bu kullanıcının arkadaş listesi boş.
-                                                </p>
                                             </div>
                                         )}
                                     </div>
                                 )}
 
                                 {/* Fotoğraflar */}
-
                                 {activeTab === "photos" && (
-                                    <div>
-                                        <div className="mb-5">
+                                    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                                        <div className="mb-4 shrink-0">
                                             <h2 className="text-lg font-bold text-text">
                                                 Fotoğraf galerisi
                                             </h2>
@@ -848,51 +722,45 @@ const FriendProfile = ({
                                         </div>
 
                                         {photosLoading ? (
-                                            <div className="py-12 text-center">
-                                                <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary" />
-
+                                            <div className="flex flex-1 flex-col items-center justify-center">
+                                                <div className="h-9 w-9 animate-spin rounded-full border-4 border-primary-soft border-t-primary" />
                                                 <p className="mt-3 text-sm text-text-secondary">
                                                     Fotoğraflar yükleniyor...
                                                 </p>
                                             </div>
                                         ) : photos.length > 0 ? (
-                                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                                                {photos.map(
-                                                    (imageId) => (
-                                                        <div
-                                                            key={imageId}
-                                                            className="group aspect-square overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
-                                                        >
-                                                            <UserImage
-                                                                imageId={imageId}
-                                                                alt="Arkadaş fotoğrafı"
-                                                                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                                                            />
-                                                        </div>
-                                                    )
-                                                )}
+                                            <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-3 overflow-y-auto overscroll-contain pr-1 scrollbar-thin-green sm:grid-cols-3">
+                                                {photos.map((imageId) => (
+                                                    <div
+                                                        key={imageId}
+                                                        className="group aspect-square overflow-hidden rounded-2xl border border-border bg-surface shadow-md shadow-slate-900/10 transition hover:shadow-xl"
+                                                    >
+                                                        <UserImage
+                                                            imageId={imageId}
+                                                            alt="Arkadaş fotoğrafı"
+                                                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                                        />
+                                                    </div>
+                                                ))}
                                             </div>
                                         ) : (
-                                            <div className="rounded-2xl bg-background px-5 py-12 text-center">
-                                                <div className="text-4xl">
-                                                    📷
+                                            <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-border bg-background px-5 py-10 text-center shadow-inner">
+                                                <div>
+                                                    <div className="text-4xl">📷</div>
+                                                    <p className="mt-3 font-semibold text-text">
+                                                        Henüz fotoğraf yok
+                                                    </p>
+                                                    <p className="mt-1 text-sm text-text-secondary">
+                                                        Bu kullanıcının galerisi henüz boş.
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={loadPhotos}
+                                                        className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark"
+                                                    >
+                                                        Yeniden yükle
+                                                    </button>
                                                 </div>
-
-                                                <p className="mt-3 font-semibold text-text">
-                                                    Henüz fotoğraf yok
-                                                </p>
-
-                                                <p className="mt-1 text-sm text-text-secondary">
-                                                    Bu kullanıcının galerisi henüz boş.
-                                                </p>
-
-                                                <button
-                                                    type="button"
-                                                    onClick={loadPhotos}
-                                                    className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white"
-                                                >
-                                                    Yeniden yükle
-                                                </button>
                                             </div>
                                         )}
                                     </div>
@@ -901,11 +769,34 @@ const FriendProfile = ({
                         </div>
                     </div>
 
-                    {/* Arkadaş önerileri */}
+                    {/* Arkadaş önerileri paneli */}
 
-                    <aside className="space-y-5">
-                        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-                            <div className="mb-4">
+                    <aside className="flex h-full min-h-0 min-w-0 flex-col gap-3 overflow-hidden">
+
+                        {/* Üst bilgilendirme kartı */}
+                        <div className="shrink-0 rounded-2xl bg-gradient-to-br from-primary-dark via-primary to-primary-light p-4 text-white shadow-lg shadow-slate-900/15">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-2xl">
+                                    💬
+                                </div>
+
+                                <div className="min-w-0">
+                                    <h3 className="font-bold">
+                                        Sosyalleşmeye devam et!
+                                    </h3>
+
+                                    <p className="mt-1 text-xs leading-relaxed text-white/80">
+                                        Yeni arkadaşlar keşfet, bağlantılarını artır ve fotoğraflarını paylaş.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Arkadaş önerileri */}
+                        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-lg shadow-slate-900/10 sm:p-5">
+
+                            {/* Başlık sabit */}
+                            <div className="mb-4 shrink-0">
                                 <h2 className="text-lg font-bold text-text">
                                     Arkadaş önerileri
                                 </h2>
@@ -915,43 +806,37 @@ const FriendProfile = ({
                                 </p>
                             </div>
 
-                            <div className="mb-4">
+                            {/* Arama sabit */}
+                            <div className="mb-4 shrink-0">
                                 <input
                                     type="text"
                                     value={search}
-                                    onChange={(event) =>
-                                        setSearch(event.target.value)
-                                    }
+                                    onChange={(event) => setSearch(event.target.value)}
                                     placeholder="Kullanıcı ara..."
-                                    className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none placeholder:text-text-secondary focus:border-primary"
+                                    className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-text outline-none shadow-inner transition placeholder:text-text-secondary focus:border-primary focus:ring-4 focus:ring-primary/10"
                                 />
                             </div>
 
-                            <div className="space-y-3">
+                            {/* Sadece liste kayar */}
+                            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pr-1 scrollbar-thin-green">
                                 {filteredSuggestions.length > 0 ? (
-                                    filteredSuggestions
-                                        .slice(0, 8)
-                                        .map((user) => (
-                                            <UserCard
-                                                key={getUserId(user)}
-                                                user={user}
-                                                onAddFriend={handleAddFriend}
-                                                adding={
-                                                    String(addingId) ===
-                                                    String(getUserId(user))
-                                                }
-                                            />
-                                        ))
+                                    filteredSuggestions.slice(0, 50).map((user) => (
+                                        <UserCard
+                                            key={getUserId(user)}
+                                            user={user}
+                                            onAddFriend={handleAddFriend}
+                                            adding={
+                                                String(addingId) ===
+                                                String(getUserId(user))
+                                            }
+                                        />
+                                    ))
                                 ) : (
-                                    <div className="rounded-xl bg-background px-4 py-8 text-center">
-                                        <div className="text-3xl">
-                                            🔎
-                                        </div>
-
+                                    <div className="rounded-xl border border-dashed border-border bg-background px-4 py-8 text-center">
+                                        <div className="text-3xl">🔎</div>
                                         <p className="mt-3 text-sm font-semibold text-text">
                                             Kullanıcı bulunamadı
                                         </p>
-
                                         <p className="mt-1 text-xs text-text-secondary">
                                             Farklı bir isimle aramayı deneyebilirsin.
                                         </p>
@@ -959,21 +844,8 @@ const FriendProfile = ({
                                 )}
                             </div>
                         </div>
-
-                        <div className="rounded-2xl bg-gradient-to-br from-primary-dark via-primary to-primary-light p-5 text-white shadow-sm">
-                            <div className="text-3xl">
-                                💬
-                            </div>
-
-                            <h3 className="mt-3 font-bold">
-                                Sosyalleşmeye devam et!
-                            </h3>
-
-                            <p className="mt-2 text-sm leading-relaxed text-white/80">
-                                Yeni arkadaşlar keşfet, bağlantılarını artır ve fotoğraflarını paylaş.
-                            </p>
-                        </div>
                     </aside>
+
                 </div>
             </div>
         </div>

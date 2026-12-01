@@ -7,7 +7,7 @@ import {
   FiUser,
   FiHome,
   FiLogOut,
-  FiChevronDown,
+  FiChevronRight,
 } from "react-icons/fi";
 
 import { useAppDispatch } from "../../../redux/store/hooks";
@@ -20,6 +20,7 @@ const ProfileSettingDropdownMenu = () => {
 
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -31,6 +32,7 @@ const ProfileSettingDropdownMenu = () => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setIsOpen(false);
+        triggerRef.current?.focus();
       }
     };
 
@@ -55,29 +57,29 @@ const ProfileSettingDropdownMenu = () => {
     navigate("/login", { replace: true });
   };
 
-  const itemClass =
-    "flex w-full min-w-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-text-secondary transition-colors hover:bg-primary-soft hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40";
+  const menuItemClass =
+    "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs font-medium text-text-secondary transition-colors hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30";
 
   return (
     <div ref={menuRef} className="relative z-50 shrink-0">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((previous) => !previous)}
-        aria-label="Profil ayarları"
+        aria-label="Profil ayarlarını aç"
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+        title="Profil ayarları"
+        className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
           isOpen
-            ? "border-primary/30 bg-primary-soft text-primary-dark"
-            : "border-border bg-surface text-text-secondary hover:border-primary/40 hover:text-primary"
+            ? "border-primary/30 bg-primary text-white shadow-sm shadow-primary/20"
+            : "border-border bg-background text-text-secondary hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
         }`}
       >
-        <FiSettings size={17} className="shrink-0" />
-        <span className="hidden sm:inline">Ayarlar</span>
-        <FiChevronDown
-          size={14}
-          className={`shrink-0 transition-transform ${
-            isOpen ? "rotate-180" : ""
+        <FiSettings
+          size={16}
+          className={`transition-transform duration-300 ${
+            isOpen ? "rotate-90" : ""
           }`}
         />
       </button>
@@ -85,50 +87,75 @@ const ProfileSettingDropdownMenu = () => {
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 w-60 max-w-[calc(100vw-20px)] overflow-hidden rounded-2xl border border-border bg-surface p-2 shadow-xl shadow-slate-900/10"
+          aria-label="Profil ayarları"
+          className="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-24px)] overflow-hidden rounded-xl border border-border bg-surface p-1.5 shadow-xl shadow-slate-900/15"
         >
-          <div className="rounded-xl bg-primary-soft px-3 py-3">
-            <p className="text-sm font-bold text-primary-dark">
-              Hesap ayarları
-            </p>
-            <p className="mt-1 text-xs text-text-secondary">
-              Hesabınızı yönetin
+          <div className="px-2.5 pb-1.5 pt-1.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+              Hesap yönetimi
             </p>
           </div>
 
-          <div className="mt-2 space-y-1">
+          <div className="space-y-0.5">
             <button
               type="button"
               role="menuitem"
               onClick={() => handleNavigate("/updateProfile")}
-              className={itemClass}
+              className={menuItemClass}
             >
-              <FiUser size={17} className="shrink-0" />
-              <span>Profili düzenle</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <FiUser size={15} />
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-text">
+                  Profili düzenle
+                </span>
+                <span className="mt-0.5 block text-[11px] text-text-muted">
+                  Kişisel bilgilerini güncelle
+                </span>
+              </span>
+
+              <FiChevronRight size={14} className="shrink-0 text-text-muted" />
             </button>
 
             <button
               type="button"
               role="menuitem"
               onClick={() => handleNavigate("/")}
-              className={itemClass}
+              className={menuItemClass}
             >
-              <FiHome size={17} className="shrink-0" />
-              <span>Ana sayfa</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <FiHome size={15} />
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-text">
+                  Ana sayfa
+                </span>
+                <span className="mt-0.5 block text-[11px] text-text-muted">
+                  Ana sayfaya geri dön
+                </span>
+              </span>
+
+              <FiChevronRight size={14} className="shrink-0 text-text-muted" />
             </button>
           </div>
 
-          <div className="mt-2 border-t border-border pt-2">
-            <button
-              type="button"
-              role="menuitem"
-              onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-danger transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/40"
-            >
-              <FiLogOut size={17} className="shrink-0" />
-              <span>Çıkış yap</span>
-            </button>
-          </div>
+          <div className="my-1.5 border-t border-border" />
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-xs font-semibold text-danger transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/30"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50 text-danger">
+              <FiLogOut size={15} />
+            </span>
+
+            <span>Çıkış yap</span>
+          </button>
         </div>
       )}
     </div>

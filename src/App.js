@@ -3,7 +3,11 @@ import React, { useEffect, useState } from "react";
 import CustomRouters from "./router/custom-routers";
 
 import { useAppDispatch } from "./redux/store/hooks";
-import { loginSuccess, loginFailed, setImageURL } from "./redux/store/slices/user/auth/auth-slice";
+import {
+    loginSuccess,
+    loginFailed,
+    setImageURL,
+} from "./redux/store/slices/user/auth/auth-slice";
 
 import { encryptedLocalStorage } from "./helper/auth-token/encrypt-storage";
 import { getUser } from "./api/service/user-service";
@@ -51,7 +55,10 @@ function App() {
                             URL.revokeObjectURL(imageUrl);
                         }
                     } catch (imageError) {
-                        console.error("Profile image could not be loaded:", imageError);
+                        console.error(
+                            "Profile image could not be loaded:",
+                            imageError
+                        );
                     }
                 }
             } catch (authError) {
@@ -75,9 +82,10 @@ function App() {
 
     if (checkingAuth) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-slate-950">
-                <div className="text-center">
+            <div className="flex h-full min-h-0 w-full min-w-0 items-center justify-center overflow-hidden bg-slate-950">
+                <div className="shrink-0 text-center">
                     <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
+
                     <p className="mt-4 text-sm text-white">
                         Checking your session...
                     </p>

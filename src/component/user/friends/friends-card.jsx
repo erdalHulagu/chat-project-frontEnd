@@ -21,15 +21,17 @@ const FriendsCard = ({
   const fullName = `${name || ""} ${lastname || ""}`.trim();
 
   useEffect(() => {
-    let objectUrl;
+    let objectUrl = null;
+    let cancelled = false;
 
     const loadImage = async () => {
+      setImageLoading(false);
+
       if (!image) {
         setPhoto(DEFAULT_IMAGE);
         return;
       }
 
-      // Resim zaten URL veya data URL ise doğrudan kullan.
       if (
         typeof image === "string" &&
         /^(https?:\/\/|data:image\/|blob:)/i.test(image)
@@ -47,6 +49,8 @@ const FriendsCard = ({
           response?.data?.data ??
           response?.data ??
           response;
+
+        if (cancelled) return;
 
         if (result instanceof Blob) {
           objectUrl = URL.createObjectURL(result);
@@ -66,16 +70,25 @@ const FriendsCard = ({
         }
       } catch (error) {
         console.error("Arkadaş fotoğrafı yüklenemedi:", error);
-        setPhoto(DEFAULT_IMAGE);
+
+        if (!cancelled) {
+          setPhoto(DEFAULT_IMAGE);
+        }
       } finally {
-        setImageLoading(false);
+        if (!cancelled) {
+          setImageLoading(false);
+        }
       }
     };
 
     loadImage();
 
     return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      cancelled = true;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
     };
   }, [image]);
 
@@ -87,7 +100,7 @@ const FriendsCard = ({
     .join("");
 
   return (
-    <article className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl">
+    <article className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-slate-900/15">
       <button
         type="button"
         onClick={onViewProfile}
@@ -107,7 +120,7 @@ const FriendsCard = ({
           />
         )}
 
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-10 text-left">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-10 text-left">
           <p className="truncate text-base font-bold text-white">
             {fullName || initials || "Kullanıcı"}
           </p>
@@ -123,10 +136,10 @@ const FriendsCard = ({
           type="button"
           onClick={() => onAddFriend?.(id)}
           disabled={isAdded || loading || !id}
-          className={`flex w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition ${
+          className={`flex w-full items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold shadow-sm transition ${
             isAdded
               ? "border border-border bg-background text-text-secondary"
-              : "bg-primary text-white shadow-sm hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+              : "bg-primary text-white hover:bg-primary-dark hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60"
           }`}
         >
           {isAdded ? (

@@ -1,3 +1,4 @@
+
 import React, {
   useEffect,
   useState,
@@ -15,6 +16,7 @@ import ChatDetail from "../chat/chat-detail";
 import UserHomeDropDownMenu from "./user-home-dropdown-menu";
 
 import { inviteGroupCall } from "../../../api/service/livekit-service";
+
 import {
   connectWebSocket,
   disconnectWebSocket,
@@ -101,14 +103,14 @@ const getLatestChatTime = (chat) => {
 const UserHome = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-
   const [searchParams] = useSearchParams();
+
   const requestedChatId = searchParams.get("chatId");
 
   const autoOpenedChatIdRef = useRef(null);
   const activeChatIdRef = useRef(null);
 
-  // Redux state
+  //* Redux state
   const { isUserLogin, user } = useAppSelector(
     (state) => state.auth
   );
@@ -150,38 +152,33 @@ const UserHome = () => {
     );
   }, [allChats]);
 
-  // Local state
+  //* Local state
   const [search, setSearch] = useState("");
   const [showUserList, setShowUserList] = useState(false);
-
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedChat, setSelectedChat] = useState(null);
-
   const [activeChatId, setActiveChatId] = useState(null);
-
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [messageText, setMessageText] = useState("");
-
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
-
   const [activeCall, setActiveCall] = useState(null);
   const [showCallRoom, setShowCallRoom] = useState(false);
   const [incomingCall, setIncomingCall] = useState(null);
 
-  // Load conversations
+  //* Load conversations
   useEffect(() => {
     if (isUserLogin) {
       dispatch(getAllUsersChats());
     }
   }, [isUserLogin, dispatch]);
 
-  // Keep active chat ID in ref for WebSocket callback
+  //* Keep active chat ID in ref for WebSocket callback
   useEffect(() => {
     activeChatIdRef.current = activeChatId;
   }, [activeChatId]);
 
-  // Search users
+  //* Search users
   useEffect(() => {
     if (!isUserLogin || !search.trim()) {
       dispatch(clearSearchResults());
@@ -199,7 +196,7 @@ const UserHome = () => {
     return () => clearTimeout(timer);
   }, [search, isUserLogin, dispatch]);
 
-  // Load messages
+  //* Load messages
   const loadChatMessages = useCallback(
     async (chatId) => {
       if (!chatId) return;
@@ -207,7 +204,6 @@ const UserHome = () => {
       try {
         setLoadingMessages(true);
         dispatch(clearMessages());
-
         await dispatch(getAllMessage(chatId)).unwrap();
       } catch (err) {
         console.error("Messages could not be loaded:", err);
@@ -218,7 +214,7 @@ const UserHome = () => {
     [dispatch]
   );
 
-  // WebSocket connection
+  //* WebSocket connection
   useEffect(() => {
     if (!isUserLogin) {
       disconnectWebSocket();
@@ -248,17 +244,15 @@ const UserHome = () => {
     };
   }, [isUserLogin, dispatch]);
 
-  // Create or open an individual conversation
+  //* Create or open an individual conversation
   const handleCreateChat = async (selected) => {
     if (!selected?.id) return;
-
     if (String(selected.id) === String(user?.id)) return;
 
     try {
       setSelectedUser(selected);
       setSelectedChat(null);
       setActiveChatId(null);
-
       setIsChatOpen(true);
       setMessageText("");
 
@@ -286,7 +280,7 @@ const UserHome = () => {
     }
   };
 
-  // Open an existing individual or group conversation
+  //* Open an existing individual or group conversation
   const handleOpenExistingChat = useCallback(
     async (chat) => {
       if (!chat?.id) return;
@@ -314,7 +308,7 @@ const UserHome = () => {
     [user?.id, loadChatMessages]
   );
 
-  // Automatically open a conversation from URL
+  //* Automatically open a conversation from URL
   useEffect(() => {
     if (!requestedChatId) {
       autoOpenedChatIdRef.current = null;
@@ -341,7 +335,7 @@ const UserHome = () => {
     handleOpenExistingChat,
   ]);
 
-  // Start audio or video call
+  //* Start audio or video call
   const handleStartCall = async (callType) => {
     if (!activeChatId) {
       alert("Önce bir sohbet seçmelisin.");
@@ -379,13 +373,13 @@ const UserHome = () => {
     setShowCallRoom(true);
   };
 
-  // Leave call
+  //* Leave call
   const handleLeaveCall = () => {
     setShowCallRoom(false);
     setActiveCall(null);
   };
 
-  // Send message
+  //* Send message
   const handleSendMessage = async (event) => {
     event.preventDefault();
 
@@ -413,7 +407,7 @@ const UserHome = () => {
     }
   };
 
-  // Search handlers
+  //* Search handlers
   const handleSearchChange = (event) => {
     setSearch(event.target.value);
     setShowUserList(false);
@@ -430,7 +424,7 @@ const UserHome = () => {
     setShowUserList((previous) => !previous);
   };
 
-  // Join incoming group call
+  //* Join incoming group call
   const handleJoinIncomingCall = async () => {
     if (!incomingCall?.chatId) return;
 
@@ -465,16 +459,16 @@ const UserHome = () => {
     }
   };
 
-  // Mobile navigation
+  //* Mobile navigation
   const handleBackToChats = () => {
     setIsChatOpen(false);
   };
 
-  // Navigation
+  //* Navigation
   const handleGroup = () => navigate("/group");
   const handleDiscoverUsers = () => navigate("/discover-users");
 
-  // Derived data
+  //* Derived data
   const displayedUsers = (
     Array.isArray(searchResults) ? searchResults : []
   ).filter(
@@ -536,8 +530,10 @@ const UserHome = () => {
         </div>
       )}
 
-      <div className="h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background p-[10px]">
+      {/* Main container */}
+      <div className="h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background">
         <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm">
+
           {/* PAGE HEADER */}
           <header className="flex min-h-[64px] shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
@@ -549,6 +545,7 @@ const UserHome = () => {
                 <h1 className="truncate text-base font-bold text-text sm:text-lg">
                   Messages
                 </h1>
+
                 <p className="hidden text-xs text-text-secondary sm:block">
                   Your conversations in one place
                 </p>
@@ -564,6 +561,7 @@ const UserHome = () => {
                 className="flex h-10 items-center gap-2 rounded-xl bg-primary-soft px-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"
               >
                 <FiUserPlus size={17} />
+
                 <span className="hidden sm:inline">
                   Discover
                 </span>
@@ -585,13 +583,14 @@ const UserHome = () => {
 
           {/* CHAT WORKSPACE */}
           <section className="flex min-h-0 min-w-0 flex-1 overflow-hidden bg-surface">
+
             {/* LEFT SIDEBAR */}
             <aside
               className={`
-                            flex min-h-0 w-full shrink-0 flex-col overflow-hidden bg-surface
-                            md:w-[270px] lg:w-[310px] xl:w-[340px]
-                            ${isChatOpen ? "hidden md:flex" : "flex"}
-                        `}
+                flex min-h-0 w-full shrink-0 flex-col overflow-hidden bg-surface
+                md:w-[270px] lg:w-[310px] xl:w-[340px]
+                ${isChatOpen ? "hidden md:flex" : "flex"}
+              `}
             >
               {/* SEARCH AREA */}
               <div className="shrink-0 border-b border-border px-4 pb-4 pt-5">
@@ -600,6 +599,7 @@ const UserHome = () => {
                     <h2 className="text-lg font-bold text-text">
                       Sohbetler
                     </h2>
+
                     <p className="mt-1 text-xs text-text-secondary">
                       Bağlantılarını burada bul
                     </p>
@@ -641,14 +641,16 @@ const UserHome = () => {
                   type="button"
                   onClick={handleShowChatList}
                   className={`
-                                    mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition
-                                    ${showUserList
-                      ? "bg-primary text-white shadow-md shadow-primary/15"
-                      : "bg-primary-soft text-primary hover:bg-primary hover:text-white"
+                    mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition
+                    ${
+                      showUserList
+                        ? "bg-primary text-white shadow-md shadow-primary/15"
+                        : "bg-primary-soft text-primary hover:bg-primary hover:text-white"
                     }
-                                `}
+                  `}
                 >
                   <PiUserListFill size={18} />
+
                   <span>
                     {showUserList
                       ? "Sohbetlere dön"
@@ -658,7 +660,7 @@ const UserHome = () => {
               </div>
 
               {/* CONVERSATION LIST */}
-             <div className="custom-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-scroll overscroll-contain">
+              <div className="custom-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
                 <div className="px-3 py-4">
                   <div className="mb-3 flex items-center justify-between px-2">
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
@@ -678,6 +680,7 @@ const UserHome = () => {
                     searchLoading ? (
                       <div className="px-5 py-12 text-center">
                         <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+
                         <p className="text-sm font-medium text-primary">
                           Kişiler aranıyor...
                         </p>
@@ -728,6 +731,7 @@ const UserHome = () => {
                   ) : allChatsState?.loading ? (
                     <div className="px-5 py-12 text-center">
                       <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+
                       <p className="text-sm text-text-secondary">
                         Sohbetler yükleniyor...
                       </p>
@@ -775,9 +779,9 @@ const UserHome = () => {
             {/* RIGHT CHAT PANEL */}
             <main
               className={`
-                            flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l border-border bg-background
-                            ${isChatOpen ? "" : "hidden md:flex"}
-                        `}
+                flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-l border-border bg-background
+                ${isChatOpen ? "" : "hidden md:flex"}
+              `}
             >
               {hasActiveChat ? (
                 <>
@@ -851,6 +855,7 @@ const UserHome = () => {
                           {loadingMessages || chatState?.loading ? (
                             <div className="py-12 text-center">
                               <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+
                               <p className="text-sm font-medium text-primary">
                                 Mesajlar yükleniyor...
                               </p>
@@ -925,6 +930,7 @@ const UserHome = () => {
                           ) : (
                             <>
                               <FiSend size={16} />
+
                               <span className="hidden sm:inline">
                                 Gönder
                               </span>
@@ -939,7 +945,9 @@ const UserHome = () => {
                 /* EMPTY CHAT SCREEN */
                 <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-primary-dark via-primary to-primary-light px-5 py-8 text-center">
                   <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10" />
+
                   <div className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full border border-white/10" />
+
                   <div className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/5" />
 
                   <div className="relative z-10 max-w-md">
@@ -953,6 +961,7 @@ const UserHome = () => {
 
                     <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
                       Sohbetlerin,
+
                       <span className="mt-1 block text-emerald-200">
                         tek bir yerde.
                       </span>

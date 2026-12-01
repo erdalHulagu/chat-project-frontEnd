@@ -40,36 +40,12 @@ const Main = () => {
     };
 
     const navigationItems = [
-        {
-            label: "Home",
-            icon: IoIosHome,
-            path: "/userHome",
-        },
-        {
-            label: "Messages",
-            icon: FiMessageCircle,
-            path: "/userHome",
-        },
-        {
-            label: "Discover",
-            icon: FiCompass,
-            path: "/discover-users",
-        },
-        {
-            label: "Groups",
-            icon: FiUsers,
-            path: "/group",
-        },
-        {
-            label: "Status",
-            icon: FiActivity,
-            path: "/status",
-        },
-        {
-            label: "Profile",
-            icon: BiSolidUser,
-            path: "/profile",
-        },
+        { label: "Home", icon: IoIosHome, path: "/userHome" },
+        { label: "Messages", icon: FiMessageCircle, path: "/userHome" },
+        { label: "Discover", icon: FiCompass, path: "/discover-users" },
+        { label: "Groups", icon: FiUsers, path: "/group" },
+        { label: "Status", icon: FiActivity, path: "/status" },
+        { label: "Profile", icon: BiSolidUser, path: "/profile" },
     ];
 
     const isActive = (path) => {
@@ -81,13 +57,13 @@ const Main = () => {
     };
 
     return (
-        <div className="flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-background text-text">
+        <div className="relative flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-background text-text">
 
             {/* MAIN APPLICATION LAYOUT */}
-            <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+            <div className="absolute inset-[10px] flex min-h-0 min-w-0 overflow-hidden">
 
                 {/* LEFT SIDEBAR */}
-                <aside className="z-30 flex w-[68px] shrink-0 flex-col items-center border-r border-border bg-surface py-4 sm:w-[76px]">
+                <aside className="z-30 flex min-h-0 w-[68px] shrink-0 flex-col items-center overflow-hidden border-r border-border bg-surface py-4 sm:w-[76px]">
 
                     {/* BRAND */}
                     <button
@@ -106,7 +82,7 @@ const Main = () => {
 
                     {/* NAVIGATION */}
                     <nav
-                        className="flex min-h-0 flex-1 flex-col items-center gap-3"
+                        className="custom-scrollbar flex min-h-0 flex-1 flex-col items-center gap-3 overflow-x-hidden overflow-y-auto"
                         aria-label="Main navigation"
                     >
                         {navigationItems.map((item) => {
@@ -166,8 +142,8 @@ const Main = () => {
                 </aside>
 
                 {/* PAGE CONTENT */}
-                <main className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-                    <div className="flex h-full min-h-0 min-w-0 flex-1 overflow-hidden">
+                <main className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden">
+                    <div className="absolute inset-0 flex min-h-0 min-w-0 overflow-hidden">
                         <Outlet />
                     </div>
                 </main>

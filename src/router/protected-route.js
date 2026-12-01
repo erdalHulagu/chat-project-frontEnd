@@ -11,8 +11,8 @@ const ProtectedRoute = ({ children, admin = false }) => {
     // Oturum kontrolü henüz tamamlanmadıysa bekle.
     if (!authInitialized) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-slate-950">
-                <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
+            <div className="flex h-full min-h-0 w-full min-w-0 items-center justify-center overflow-hidden bg-slate-950">
+                <div className="h-10 w-10 shrink-0 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
             </div>
         );
     }

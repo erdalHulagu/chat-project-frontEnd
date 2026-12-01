@@ -1,6 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
   FiCamera,
   FiUsers,
@@ -101,11 +102,11 @@ const MyProfile = () => {
     let createdUrl = null;
 
     const loadProfileImage = async () => {
-      if (imageUrl) return;
+      if (imageUrl || isDirectImageUrl(user?.profileImage)) return;
 
       const imageId = getImageId(user?.profileImage);
 
-      if (!imageId || isDirectImageUrl(user?.profileImage)) return;
+      if (!imageId) return;
 
       try {
         const response = await getImageById(imageId);
@@ -239,7 +240,7 @@ const MyProfile = () => {
 
       alert(
         error.response?.data?.message ||
-        "Fotoğraf silinirken bir hata oluştu."
+          "Fotoğraf silinirken bir hata oluştu."
       );
     } finally {
       setDeletingPhotoId(null);
@@ -307,9 +308,11 @@ const MyProfile = () => {
   }, [allFriends]);
 
   const handleOpenFriendProfile = (friend) => {
+    const friendId = friend.id || friend._id;
+
     const selectedFriend = {
       ...friend,
-      id: friend.id || friend._id,
+      id: friendId,
       name:
         friend.firstName ||
         friend.name ||
@@ -317,9 +320,10 @@ const MyProfile = () => {
         "Kullanıcı",
       lastname: friend.lastName || friend.lastname || "",
       image:
-        friendImageUrls[friend.id || friend._id] ||
+        friendImageUrls[friendId] ||
         friend.image ||
         friend.profileImage ||
+        friend.profilePicture ||
         DEFAULT_IMAGE,
     };
 
@@ -329,7 +333,7 @@ const MyProfile = () => {
 
   if (!isUserLogin || !user || (!user.id && !user._id)) {
     return (
-      <main className="flex h-full min-h-0 w-full items-center justify-center overflow-auto bg-background p-[10px]">
+      <main className="flex h-full min-h-0 w-full min-w-0 flex-1 items-center justify-center overflow-auto bg-background">
         <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-8 text-center shadow-sm">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
             <FiUsers size={25} />
@@ -355,7 +359,11 @@ const MyProfile = () => {
     );
   }
 
-  const profileImage = imageUrl || DEFAULT_IMAGE;
+  const profileImage =
+    imageUrl ||
+    (isDirectImageUrl(user?.profileImage)
+      ? user.profileImage
+      : DEFAULT_IMAGE);
 
   const tabs = [
     {
@@ -373,10 +381,9 @@ const MyProfile = () => {
   ];
 
   return (
-    <main className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background p-[10px]">
-      <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-[1500px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-
-        {/* ÜST BAŞLIK */}
+    <main className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden bg-background">
+      <div className="mx-auto flex h-full min-h-0 w-full min-w-0 max-w-[1500px] flex-col overflow-hidden rounded-xl border border-border bg-background shadow-lg shadow-slate-900/10">
+      {/* ÜST BAŞLIK */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
@@ -400,9 +407,8 @@ const MyProfile = () => {
         </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden p-3 lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-1 lg:gap-4 lg:p-4">
-
           {/* SOL: PROFİL KARTI */}
-          <aside className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto">
+        <aside className="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto shadow-xl shadow-slate-900/15">
             <section className="shrink-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
               <div className="h-20 bg-gradient-to-br from-primary-dark via-primary to-primary-light" />
 
@@ -467,7 +473,7 @@ const MyProfile = () => {
             </section>
 
             <section className="grid shrink-0 grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-border bg-surface p-3 shadow-sm sm:p-4">
+             <div className="rounded-2xl border border-border bg-surface p-3 shadow-md shadow-slate-900/10 transition-shadow hover:shadow-lg sm:p-4">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <FiCamera size={18} />
                 </div>
@@ -481,7 +487,7 @@ const MyProfile = () => {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-border bg-surface p-3 shadow-sm sm:p-4">
+             <div className="rounded-2xl border border-border bg-surface p-3 shadow-md shadow-slate-900/10 transition-shadow hover:shadow-lg sm:p-4">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                   <FiUsers size={18} />
                 </div>
@@ -498,8 +504,7 @@ const MyProfile = () => {
           </aside>
 
           {/* SAĞ: FOTOĞRAFLAR VE ARKADAŞLAR */}
-          <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
-
+         <section className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-lg shadow-slate-900/15">
             {/* SEKME BAŞLIKLARI */}
             <div className="flex shrink-0 items-center justify-between border-b border-border px-3 sm:px-6">
               <div className="flex min-w-0 gap-1">
@@ -519,7 +524,6 @@ const MyProfile = () => {
                       }`}
                     >
                       <Icon size={17} />
-
                       <span>{tab.label}</span>
 
                       <span
@@ -549,7 +553,6 @@ const MyProfile = () => {
 
             {/* İÇERİK */}
             <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-3 scrollbar-thin-green sm:p-5">
-
               {/* FOTOĞRAFLAR */}
               {activeTab === "photos" && (
                 <div className="min-w-0">

@@ -22,95 +22,98 @@ import { useAppSelector } from "../redux/store/hooks";
 import DiscoverUsers from "../component/user/discover-users/discover-users";
 
 const GuestRoute = ({ children }) => {
-  const isUserLogin = useAppSelector(
-    (state) => state.auth.isUserLogin
-  );
+    const isUserLogin = useAppSelector(
+        (state) => state.auth.isUserLogin
+    );
 
-  if (isUserLogin) {
-    return <Navigate to="/userHome" replace />;
-  }
+    if (isUserLogin) {
+        return <Navigate to="/userHome" replace />;
+    }
 
-  return children;
+    return children;
 };
 
 const CustomRouters = () => {
-  return (
-    <Routes>
+    return (
+        <div className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
+            <Routes>
 
-      {/* DEFAULT PAGE */}
-      <Route
-        path="/"
-        element={<Navigate to="/login" replace />}
-      />
+                {/* DEFAULT PAGE */}
+                <Route
+                    path="/"
+                    element={<Navigate to="/login" replace />}
+                />
 
-      {/* GUEST PAGES */}
-      <Route
-        path="/login"
-        element={
-          <GuestRoute>
-            <LoginPage />
-          </GuestRoute>
-        }
-      />
+                {/* GUEST PAGES */}
+                <Route
+                    path="/login"
+                    element={
+                        <GuestRoute>
+                            <LoginPage />
+                        </GuestRoute>
+                    }
+                />
 
-      <Route
-        path="/register"
-        element={
-          <GuestRoute>
-            <RegisterPage />
-          </GuestRoute>
-        }
-      />
+                <Route
+                    path="/register"
+                    element={
+                        <GuestRoute>
+                            <RegisterPage />
+                        </GuestRoute>
+                    }
+                />
 
-      {/* PROTECTED PAGES */}
-      <Route element={<ProtectedRoute />}>
+                {/* PROTECTED PAGES */}
+                <Route element={<ProtectedRoute />}>
+                    <Route element={<Main />}>
 
-        <Route element={<Main />}>
+                        <Route path="/main" element={<MainPages />} />
 
-          <Route path="/main" element={<MainPages />} />
+                        <Route path="/userHome" element={<UserHomePage />} />
 
-          <Route path="/userHome" element={<UserHomePage />} />
+                        <Route path="/profile" element={<MyProfilePage />} />
 
-          <Route path="/profile" element={<MyProfilePage />} />
+                        <Route
+                            path="/updateProfile"
+                            element={<UpdateProfilePage />}
+                        />
 
-          <Route
-            path="/updateProfile"
-            element={<UpdateProfilePage />}
-          />
+                        <Route
+                            path="/friendProfile"
+                            element={<FriendProfilePage />}
+                        />
 
+                        <Route
+                            path="/friendProfile/:friendId"
+                            element={<FriendProfilePage />}
+                        />
 
-          <Route
-            path="/friendProfile"
-            element={<FriendProfilePage />}
-          />
-          <Route
-            path="/friendProfile/:friendId"
-            element={<FriendProfilePage />}
-          />
+                        <Route
+                            path="/discover-users"
+                            element={<DiscoverUsers />}
+                        />
 
-          <Route path="/discover-users" element={<DiscoverUsers />} />
+                        <Route path="/status" element={<StatusPage />} />
 
-          <Route path="/status" element={<StatusPage />} />
+                        <Route path="/group" element={<GroupPage />} />
 
-          <Route path="/group" element={<GroupPage />} />
+                    </Route>
+                </Route>
 
-        </Route>
+                {/* OTHER PAGES */}
+                <Route
+                    path="/unauthorized"
+                    element={<UnauthorizedPage />}
+                />
 
-      </Route>
+                <Route
+                    path="*"
+                    element={<NotFoundPage />}
+                />
 
-      {/* OTHER PAGES */}
-      <Route
-        path="/unauthorized"
-        element={<UnauthorizedPage />}
-      />
-
-      <Route
-        path="*"
-        element={<NotFoundPage />}
-      />
-
-    </Routes>
-  );
+            </Routes>
+        </div>
+    );
 };
 
 export default CustomRouters;

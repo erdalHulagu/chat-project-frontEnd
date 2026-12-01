@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 
 import { HiUserGroup } from "react-icons/hi";
 import { HiPhone, HiUsers } from "react-icons/hi2";
+import { HiOutlineUserCircle } from "react-icons/hi2";
 
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -43,12 +44,14 @@ const ChatDetail = ({
 
     const phone = otherUser.phone || "Telefon numarası bulunamadı";
 
-    const profileImage =
-        otherUser.profileImage ||
-        otherUser.imageUrl ||
-        otherUser.profilePicture;
+    const profileImage = isGroup
+        ? selectedChat?.chatProfileImage
+        : (
+            otherUser.profileImage ||
+            otherUser.imageUrl ||
+            otherUser.profilePicture
+        );
 
-    // Arkadaş profilini aç
     const handleOpenProfile = () => {
         if (isGroup || !otherUser?.id) return;
 
@@ -66,43 +69,37 @@ const ChatDetail = ({
         navigate("/friendProfile");
     };
 
-    // Profil fotoğrafını yükle
     useEffect(() => {
         let objectUrl;
         let cancelled = false;
 
         const loadProfileImage = async () => {
-            const imageId = isGroup
-                ? selectedChat?.chatProfileImage
-                : profileImage;
-
-            if (!imageId) {
+            if (!profileImage) {
                 setImageUrl(DEFAULT_IMAGE);
                 return;
             }
 
-            // Fotoğraf zaten URL ise doğrudan kullan
             if (
-                typeof imageId === "string" &&
+                typeof profileImage === "string" &&
                 (
-                    imageId.startsWith("http://") ||
-                    imageId.startsWith("https://") ||
-                    imageId.startsWith("data:") ||
-                    imageId.startsWith("blob:")
+                    profileImage.startsWith("http://") ||
+                    profileImage.startsWith("https://") ||
+                    profileImage.startsWith("data:") ||
+                    profileImage.startsWith("blob:")
                 )
             ) {
-                setImageUrl(imageId);
+                setImageUrl(profileImage);
                 return;
             }
 
             try {
-                const response = await getImageById(imageId);
+                const response = await getImageById(profileImage);
 
                 if (cancelled) return;
 
                 const blob = new Blob([response.data], {
                     type:
-                        response.headers["content-type"] ||
+                        response.headers?.["content-type"] ||
                         "image/jpeg",
                 });
 
@@ -129,16 +126,12 @@ const ChatDetail = ({
                 URL.revokeObjectURL(objectUrl);
             }
         };
-    }, [
-        profileImage,
-        selectedChat?.chatProfileImage,
-        isGroup,
-    ]);
+    }, [profileImage]);
 
     if (!selectedUser && !selectedChat) return null;
 
     return (
-        <div className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-primary/10 bg-white px-3 py-3 shadow-sm sm:px-4">
+        <div className="flex w-full min-w-0 shrink-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-primary/10 bg-white px-2.5 py-2.5 shadow-sm sm:gap-3 sm:px-4 sm:py-3">
 
             {/* Profil fotoğrafı ve kullanıcı bilgileri */}
             <button
@@ -146,9 +139,9 @@ const ChatDetail = ({
                 onClick={handleOpenProfile}
                 disabled={isGroup || !otherUser?.id}
                 aria-label={`${displayName} profilini görüntüle`}
-                className={`flex min-w-0 flex-1 items-center gap-3 text-left ${
+                className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg text-left sm:gap-3 ${
                     !isGroup && otherUser?.id
-                        ? "cursor-pointer rounded-lg transition hover:bg-primary-soft/40"
+                        ? "cursor-pointer transition hover:bg-primary-soft/40"
                         : "cursor-default"
                 }`}
             >
@@ -156,16 +149,20 @@ const ChatDetail = ({
                     <img
                         src={imageUrl}
                         alt={`${displayName} profil fotoğrafı`}
-                        className="h-12 w-12 rounded-full border-2 border-white object-cover shadow-md ring-2 ring-primary-soft sm:h-14 sm:w-14"
+                        className="h-11 w-11 rounded-full border-2 border-white object-cover shadow-md ring-2 ring-primary-soft sm:h-14 sm:w-14"
                         onError={(event) => {
                             event.currentTarget.onerror = null;
                             event.currentTarget.src = DEFAULT_IMAGE;
                         }}
                     />
 
-                    {isGroup && (
+                    {isGroup ? (
                         <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-primary text-white shadow">
                             <HiUserGroup size={13} />
+                        </span>
+                    ) : (
+                        <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-primary-soft text-primary">
+                            <HiOutlineUserCircle size={13} />
                         </span>
                     )}
                 </div>
@@ -182,7 +179,9 @@ const ChatDetail = ({
                         {isGroup ? (
                             <>
                                 <HiUsers className="shrink-0 text-primary" />
-                                <span>{users.length} katılımcı</span>
+                                <span className="truncate">
+                                    {users.length} katılımcı
+                                </span>
                             </>
                         ) : (
                             <>

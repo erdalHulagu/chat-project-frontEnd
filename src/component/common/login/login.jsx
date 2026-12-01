@@ -24,7 +24,6 @@ import { loginProfile } from "../../../redux/store/slices/user/auth/auth_action"
 const Login = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-
   const [showPassword, setShowPassword] = useState(false);
 
   const formik = useFormik({
@@ -38,9 +37,7 @@ const Login = () => {
         .trim()
         .email("Please enter a valid email address.")
         .required("Email is required."),
-
-      password: Yup.string()
-        .required("Password is required."),
+      password: Yup.string().required("Password is required."),
     }),
 
     onSubmit: async (values, { setSubmitting }) => {
@@ -57,129 +54,109 @@ const Login = () => {
   });
 
   return (
-    <div className="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-background px-4 py-4 sm:px-6">
+   <div className="relative flex min-h-dvh w-full items-center justify-center overflow-x-hidden overflow-y-auto bg-gradient-to-br from-sky-50 via-white to-cyan-50 p-3 sm:p-5 lg:p-8">
 
       {/* Background decoration */}
-      <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-primary/15 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -right-24 h-96 w-96 rounded-full bg-primary-light/15 blur-3xl" />
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-sky-200/40 blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-[450px] w-[450px] rounded-full bg-cyan-200/40 blur-[110px]" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-100/30 blur-[120px]" />
 
-      <div className="relative z-10 grid h-full max-h-[850px] w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-surface shadow-2xl md:grid-cols-2">
+      {/* Login card */}
+     <div className="relative z-10 grid min-h-0 w-full max-w-5xl shrink-0 grid-cols-1 overflow-hidden rounded-3xl border border-white/80 bg-white/95 shadow-2xl shadow-slate-400/25 ring-1 ring-slate-200/60 backdrop-blur-xl md:grid-cols-2">
 
-        {/* LEFT SIDE */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary-dark via-primary to-primary-light p-10 text-white md:flex lg:p-12">
+        {/* Left panel */}
+        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-sky-500 via-blue-500 to-cyan-500 p-8 text-white lg:flex lg:p-10">
 
-          {/* Decorative circles */}
-          <div className="absolute -right-20 top-20 h-64 w-64 rounded-full border border-white/10" />
-          <div className="absolute -right-10 top-32 h-44 w-44 rounded-full border border-white/10" />
-          <div className="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-white/5 blur-2xl" />
+          <div className="pointer-events-none absolute -right-20 top-10 h-64 w-64 rounded-full border border-white/15" />
+          <div className="pointer-events-none absolute -right-10 top-20 h-44 w-44 rounded-full border border-white/15" />
+          <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
 
           <div className="relative z-10">
-
-            {/* Logo */}
-            <div className="mb-12 flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 shadow-lg backdrop-blur-sm">
-                <BsChatHeartFill size={25} />
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/30 bg-white/20 shadow-lg shadow-blue-900/10">
+                <BsChatHeartFill size={24} />
               </div>
 
               <div>
-                <h2 className="text-lg font-bold tracking-wide">
-                  Furqan
-                </h2>
-
-                <p className="text-xs tracking-[0.2em] text-white/70">
+                <h2 className="text-xl font-bold">Furqan</h2>
+                <p className="text-[10px] tracking-[0.18em] text-white/75">
                   WORLDWIDE CONNECTION
                 </p>
               </div>
             </div>
 
-            <h1 className="max-w-sm text-4xl font-bold leading-tight lg:text-5xl">
-              Stay connected.
-              <span className="mt-2 block text-emerald-200">
-                Wherever you are.
-              </span>
-            </h1>
+            <div className="mt-16 max-w-sm">
+              <h1 className="text-4xl font-bold leading-tight xl:text-5xl">
+                Stay connected.
+                <span className="mt-2 block text-cyan-100">
+                  Share your world.
+                </span>
+              </h1>
 
-            <p className="mt-6 max-w-sm text-sm leading-7 text-white/80">
-              Connect with friends, share moments and keep your
-              conversations close. Your world, one conversation away.
-            </p>
+              <p className="mt-5 text-sm leading-7 text-white/85">
+                Connect with friends and share your moments.
+              </p>
+            </div>
           </div>
 
-          {/* Features */}
-          <div className="relative z-10 mt-12 space-y-5">
-
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
+          <div className="relative z-10 space-y-3">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
                 <BsGlobe2 size={19} />
               </div>
-
-              <div>
-                <p className="text-sm font-semibold">
-                  Worldwide connection
-                </p>
-
-                <p className="text-xs text-white/65">
-                  Connect without boundaries
-                </p>
-              </div>
+              <span className="text-sm font-medium">
+                Connect around the world
+              </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10">
-                <BsShieldLockFill size={19} />
+            <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
+                <BsShieldLockFill size={18} />
               </div>
-
-              <div>
-                <p className="text-sm font-semibold">
-                  Private conversations
-                </p>
-
-                <p className="text-xs text-white/65">
-                  Your account, your connection
-                </p>
-              </div>
+              <span className="text-sm font-medium">
+                Private conversations
+              </span>
             </div>
 
-            <p className="pt-6 text-xs text-white/50">
-              © {new Date().getFullYear()} Furqan Worldwide Connection
+            <p className="pt-3 text-[11px] text-white/65">
+              © {new Date().getFullYear()} Furqan
             </p>
           </div>
         </div>
 
-        {/* RIGHT SIDE - LOGIN FORM */}
-        <div className="custom-scrollbar flex h-full min-h-0 items-start justify-center overflow-y-auto bg-surface px-6 py-8 sm:px-10 md:items-center md:px-9 lg:px-14">
+        {/* Right panel */}
+       <div className="flex min-h-0 min-w-0 items-center justify-center bg-white px-5 py-8 sm:px-10 md:px-8 lg:px-12">
 
-          <div className="w-full max-w-md shrink-0">
+          <div className="w-full max-w-sm">
 
-            {/* Mobile logo */}
-            <div className="mb-8 flex items-center justify-center gap-3 md:hidden">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white shadow-lg">
-                <BsChatHeartFill size={25} />
+            {/* Logo */}
+            <div className="mb-5 flex items-center justify-center gap-3 lg:hidden">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-cyan-500 text-white shadow-lg shadow-sky-200/70">
+                <BsChatHeartFill size={22} />
               </div>
 
               <div>
-                <h2 className="text-lg font-bold text-primary-dark">
+                <h2 className="text-lg font-bold text-slate-800">
                   Furqan
                 </h2>
-
-                <p className="text-[10px] font-semibold tracking-[0.18em] text-primary">
+                <p className="text-[9px] font-semibold tracking-widest text-sky-600">
                   WORLDWIDE CONNECTION
                 </p>
               </div>
             </div>
 
             {/* Heading */}
-            <div className="mb-8">
-              <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-primary">
+            <div className="mb-6 text-center md:text-left">
+              <p className="mb-2 text-xs font-bold uppercase tracking-widest text-sky-600">
                 Welcome back
               </p>
 
-              <h2 className="text-3xl font-bold tracking-tight text-text">
-                Sign in to your account
+              <h2 className="text-2xl font-bold tracking-tight text-slate-800 sm:text-3xl">
+                Sign in
               </h2>
 
-              <p className="mt-3 text-sm leading-6 text-text-secondary">
-                Enter your details below to continue your conversations.
+              <p className="mt-2 text-sm text-slate-500">
+                Enter your account details.
               </p>
             </div>
 
@@ -188,16 +165,15 @@ const Login = () => {
               onSubmit={formik.handleSubmit}
               className="space-y-5"
             >
-
-              {/* EMAIL */}
-              <Form.Group controlId="loginEmail" className="mb-4">
-                <Form.Label className="mb-2 text-sm font-semibold text-text">
+              {/* Email */}
+              <Form.Group controlId="loginEmail">
+                <Form.Label className="mb-2 text-sm font-semibold text-slate-700">
                   Email address
                 </Form.Label>
 
                 <div className="relative">
                   <FiMail
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-primary"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-sky-500"
                     size={18}
                   />
 
@@ -209,7 +185,7 @@ const Login = () => {
                     isInvalid={
                       formik.touched.email && !!formik.errors.email
                     }
-                    className="!h-12 !rounded-xl !border-border !bg-background !pl-11 !text-sm !text-text shadow-none focus:!border-primary focus:!bg-surface focus:!ring-2 focus:!ring-primary/10"
+                    className="!h-12 !rounded-xl !border-slate-200 !bg-slate-50 !pl-11 !text-sm !text-slate-800 !shadow-sm !shadow-slate-200/40 transition focus:!border-sky-400 focus:!bg-white focus:!ring-4 focus:!ring-sky-100"
                   />
                 </div>
 
@@ -218,15 +194,15 @@ const Login = () => {
                 </Form.Control.Feedback>
               </Form.Group>
 
-              {/* PASSWORD */}
-              <Form.Group controlId="loginPassword" className="mb-4">
-                <Form.Label className="mb-2 text-sm font-semibold text-text">
+              {/* Password */}
+              <Form.Group controlId="loginPassword">
+                <Form.Label className="mb-2 text-sm font-semibold text-slate-700">
                   Password
                 </Form.Label>
 
                 <div className="relative">
                   <FiLock
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-primary"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-sky-500"
                     size={18}
                   />
 
@@ -238,7 +214,7 @@ const Login = () => {
                     isInvalid={
                       formik.touched.password && !!formik.errors.password
                     }
-                    className="!h-12 !rounded-xl !border-border !bg-background !pl-11 !pr-12 !text-sm !text-text shadow-none focus:!border-primary focus:!bg-surface focus:!ring-2 focus:!ring-primary/10"
+                    className="!h-12 !rounded-xl !border-slate-200 !bg-slate-50 !pl-11 !pr-11 !text-sm !text-slate-800 !shadow-sm !shadow-slate-200/40 transition focus:!border-sky-400 focus:!bg-white focus:!ring-4 focus:!ring-sky-100"
                   />
 
                   <button
@@ -247,7 +223,7 @@ const Login = () => {
                     aria-label={
                       showPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-text-secondary transition hover:text-primary"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-sky-600"
                   >
                     {showPassword ? (
                       <FiEyeOff size={18} />
@@ -262,7 +238,7 @@ const Login = () => {
                 </Form.Control.Feedback>
               </Form.Group>
 
-              {/* LOGIN BUTTON */}
+              {/* Login button */}
               <button
                 type="submit"
                 disabled={
@@ -270,7 +246,7 @@ const Login = () => {
                   !formik.dirty ||
                   formik.isSubmitting
                 }
-                className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-dark via-primary to-primary-light text-sm font-bold text-white shadow-lg shadow-primary/20 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-sm font-bold text-white shadow-lg shadow-sky-200/70 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-sky-300/60 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
               >
                 {formik.isSubmitting ? (
                   <>
@@ -283,31 +259,25 @@ const Login = () => {
               </button>
             </Form>
 
-            {/* Divider */}
-            <div className="my-7 flex items-center gap-3">
-              <div className="h-px flex-1 bg-border" />
-
-              <span className="text-xs text-text-muted">
-                WELCOME
-              </span>
-
-              <div className="h-px flex-1 bg-border" />
+            {/* Register link */}
+            <div className="mt-7 border-t border-slate-100 pt-6">
+              <p className="text-center text-sm text-slate-500">
+                Don't have an account?{" "}
+                <Link
+                  to="/register"
+                  className="font-bold text-sky-600 transition hover:text-blue-700"
+                >
+                  Create account
+                </Link>
+              </p>
             </div>
 
-            {/* Register link */}
-            <p className="text-center text-sm text-text-secondary">
-              Don't have an account?{" "}
-              <Link
-                to="/register"
-                className="font-bold text-primary transition hover:text-primary-dark"
-              >
-                Create account
-              </Link>
-            </p>
-
-            <p className="mt-8 text-center text-xs text-text-muted">
-              Securely connect with the people who matter.
-            </p>
+            <div className="mt-5 flex items-center justify-center gap-2 text-slate-400">
+              <BsShieldLockFill size={12} />
+              <span className="text-[11px]">
+                Secure sign in
+              </span>
+            </div>
 
           </div>
         </div>

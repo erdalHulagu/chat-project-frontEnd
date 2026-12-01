@@ -6,19 +6,20 @@ import { getImageById } from "../../../api/service/image-service";
 
 const DEFAULT_IMAGE = require("../../../assets/img/user.webp");
 
-const FriendPhotos = ({
-  isEnlarged,
-  handleToggleSize,
-  image,
-}) => {
+const FriendPhotos = ({ isEnlarged, handleToggleSize, image }) => {
   const [photo, setPhoto] = useState(DEFAULT_IMAGE);
+  const [imageLoading, setImageLoading] = useState(false);
 
   useEffect(() => {
-    let objectUrl;
+    let objectUrl = null;
+    let cancelled = false;
 
     const loadPhoto = async () => {
+      setImageLoading(true);
+
       if (!image) {
         setPhoto(DEFAULT_IMAGE);
+        setImageLoading(false);
         return;
       }
 
@@ -27,6 +28,7 @@ const FriendPhotos = ({
         /^(https?:\/\/|data:image\/|blob:)/i.test(image)
       ) {
         setPhoto(image);
+        setImageLoading(false);
         return;
       }
 
@@ -36,6 +38,8 @@ const FriendPhotos = ({
           response?.data?.data ??
           response?.data ??
           response;
+
+        if (cancelled) return;
 
         if (result instanceof Blob) {
           objectUrl = URL.createObjectURL(result);
@@ -55,39 +59,55 @@ const FriendPhotos = ({
         }
       } catch (error) {
         console.error("Fotoğraf yüklenemedi:", error);
-        setPhoto(DEFAULT_IMAGE);
+
+        if (!cancelled) {
+          setPhoto(DEFAULT_IMAGE);
+        }
+      } finally {
+        if (!cancelled) {
+          setImageLoading(false);
+        }
       }
     };
 
     loadPhoto();
 
     return () => {
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      cancelled = true;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
     };
   }, [image]);
 
   return (
     <>
-      <article className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl">
+      <article className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-slate-900/15">
         <button
           type="button"
           onClick={handleToggleSize}
           className="relative block h-60 w-full overflow-hidden bg-primary-soft"
           aria-label="Fotoğrafı büyüt"
         >
-          <img
-            src={photo}
-            alt="Arkadaş fotoğrafı"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+          {imageLoading ? (
+            <span className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+          ) : (
+            <img
+              src={photo}
+              alt="Arkadaş fotoğrafı"
+              onError={() => setPhoto(DEFAULT_IMAGE)}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          )}
 
           <span className="absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100">
             <FaExpandAlt size={26} />
           </span>
         </button>
 
-        <div className="flex items-center justify-between p-4">
-          <div>
+        <div className="flex items-center justify-between gap-3 p-4">
+          <div className="min-w-0">
             <h3 className="font-semibold text-text">Fotoğraf</h3>
             <p className="mt-1 text-xs text-text-secondary">
               Görüntülemek için tıkla
@@ -97,7 +117,7 @@ const FriendPhotos = ({
           <button
             type="button"
             onClick={handleToggleSize}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary transition hover:bg-primary hover:text-white"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary transition hover:bg-primary hover:text-white"
             aria-label="Fotoğrafı büyüt"
           >
             <FaExpandAlt size={17} />
@@ -107,7 +127,7 @@ const FriendPhotos = ({
 
       {isEnlarged && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-sm"
           onClick={handleToggleSize}
         >
           <button
@@ -116,7 +136,7 @@ const FriendPhotos = ({
               event.stopPropagation();
               handleToggleSize();
             }}
-            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30"
+            className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-lg transition hover:bg-white/25"
             aria-label="Kapat"
           >
             <IoClose size={28} />
